@@ -229,6 +229,7 @@ import GamuraForBusinessPage from "./components/GamuraForBusinessPage";
 import GamuraGreetingsPage from "./components/GamuraGreetingsPage";
 import GamuraOperatorPage from "./components/GamuraOperatorPage";
 import GamuraVirusPage from "./components/GamuraVirusPage";
+import GamuraKeyboardPage from "./components/GamuraKeyboardPage";
 import {
   UNIVERSE_APPS_EVENT,
   UNIVERSE_APPS_KEY,
@@ -9091,6 +9092,7 @@ export default function App() {
   | "gamura-greetings"
   | "gamura-operator"
   | "gamura-virus"
+  | "gamura-keyboard"
   | "privacy"
   | "terms"
   | "license"
@@ -9175,6 +9177,9 @@ export default function App() {
     "gamura-avast",
     "clearscan",
     "virus-scanner",
+    "gkeyboard",
+    "gamura-keyboard",
+    "keyboard",
     "cgpic",
     "cg-pic",
     "claim",
@@ -9376,6 +9381,13 @@ export default function App() {
       lower === "virus-scanner"
     ) {
       return { page: "gamura-virus", claimed: null, shortSlug: null, prefillHandle: "" };
+    }
+    if (
+      lower === "gkeyboard" ||
+      lower === "gamura-keyboard" ||
+      lower === "keyboard"
+    ) {
+      return { page: "gamura-keyboard", claimed: null, shortSlug: null, prefillHandle: "" };
     }
     if (lower === "claim") return { page: "claim", claimed: null, shortSlug: null, prefillHandle: handleParam };
     if (lower === "privacy") return { page: "privacy", claimed: null, shortSlug: null, prefillHandle: "" };
@@ -14028,6 +14040,21 @@ ${targetContext}`;
   if (currentPage === "gamura-virus") {
     return (
       <GamuraVirusPage
+        onBackHome={() => {
+          window.history.pushState({}, "", "/");
+          setCurrentPage("home");
+        }}
+        onBackStore={() => {
+          window.history.pushState({}, "", "/launch");
+          setCurrentPage("launch");
+        }}
+      />
+    );
+  }
+
+  if (currentPage === "gamura-keyboard") {
+    return (
+      <GamuraKeyboardPage
         onBackHome={() => {
           window.history.pushState({}, "", "/");
           setCurrentPage("home");

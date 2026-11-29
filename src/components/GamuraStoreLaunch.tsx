@@ -772,6 +772,7 @@ export default function GamuraStoreLaunch({
       app.id === "gamura-greetings" ||
       app.id === "gamura-operator" ||
       app.id === "gamura-virus" ||
+      app.id === "gamura-keyboard" ||
       isExternalDirectLaunch;
     const stats = getLiveStats(app);
     const currentUserStars =
@@ -785,7 +786,8 @@ export default function GamuraStoreLaunch({
         app.id === "gamura-for-business" ||
         app.id === "gamura-greetings" ||
         app.id === "gamura-operator" ||
-        app.id === "gamura-virus"
+        app.id === "gamura-virus" ||
+        app.id === "gamura-keyboard"
       ) {
         window.location.assign(app.url);
       } else if (!isExternalDirectLaunch) {
@@ -1077,7 +1079,8 @@ export default function GamuraStoreLaunch({
       app.id === "gamura-for-business" ||
       app.id === "gamura-greetings" ||
       app.id === "gamura-operator" ||
-      app.id === "gamura-virus" ? (
+      app.id === "gamura-virus" ||
+      app.id === "gamura-keyboard" ? (
       <a
         key={app.id}
         href={app.url}
@@ -1585,7 +1588,8 @@ export default function GamuraStoreLaunch({
                       app.id === "gamura-for-business" ||
                       app.id === "gamura-greetings" ||
                       app.id === "gamura-operator" ||
-                      app.id === "gamura-virus" ? (
+                      app.id === "gamura-virus" ||
+                      app.id === "gamura-keyboard" ? (
                       <a
                         key={app.id}
                         href={app.url}
@@ -1713,6 +1717,7 @@ export default function GamuraStoreLaunch({
                   </div>
                   <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
                     {[
+                      "gamura-keyboard",
                       "gamura-virus",
                       "gamura-operator",
                       "gamura-greetings",

@@ -35,6 +35,7 @@ export type StoreIconKind =
   | "greetings"
   | "operator"
   | "virus"
+  | "keyboard"
   | "letter";
 
 export interface StoreAppItem {
@@ -89,6 +90,10 @@ export const GAMURA_REDESIGN_LOGO_FALLBACK =
   "https://lh3.googleusercontent.com/d/1jE1hxAugpuUSwjVHnQFoiimyOLLseAso=w512";
 export const GAMURA_OPERATOR_LOGO_URL =
   "/assets/aistudio/icon_5f4bc6ca.svg";
+export const GAMURA_KEYBOARD_LOGO_URL =
+  "/assets/aistudio/icon-512_f66055ac.png";
+export const GAMURA_KEYBOARD_LOGO_FALLBACK =
+  "/assets/aistudio/icon-192_96ab5163.png";
 
 const driveLogo = (id: string) => ({
   logoUrl: `https://lh3.googleusercontent.com/d/${id}=w512`,
@@ -847,6 +852,28 @@ export const BUILTIN_STORE_APPS: StoreAppItem[] = [
     version: "1.0",
     age: "3+",
     chart: "No. 1 Security",
+    dl: "Featured",
+    size: "Web · 1 MB",
+    isBuiltin: true,
+  },
+  {
+    id: "gamura-keyboard",
+    name: "GAMURA KEYBOARD",
+    cat: "Utilities",
+    tag: "Aurora glassmorphic bilingual EN + தமிழ் typing studio & virtual keyboard",
+    desc: "Type smoothly with an interactive multi-theme virtual keyboard featuring English QWERTY & dual-page Tamil (தமிழ்) layouts, 8 atmospheric Aurora themes, Neon Canvas Glow Trail, long-press accents, spacebar cursor scrubbing, clipboard history with pins, custom snippets, and voice typing.",
+    url: "/Gkeyboard",
+    c1: "#7C3AED",
+    c2: "#06B6D4",
+    iconKind: "keyboard",
+    logoUrl: GAMURA_KEYBOARD_LOGO_URL,
+    logoFallbackUrl: "/assets/aistudio/icon-192_96ab5163.png",
+    logoBg: "#4f46e5",
+    logoFit: "cover",
+    rating: 4.9,
+    version: "1.0",
+    age: "3+",
+    chart: "No. 1 Keyboard",
     dl: "Featured",
     size: "Web · 1 MB",
     isBuiltin: true,

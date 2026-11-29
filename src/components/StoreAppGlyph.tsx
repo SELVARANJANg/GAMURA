@@ -294,6 +294,34 @@ export default function StoreAppGlyph({
             className="text-white"
           />
         );
+      case "keyboard":
+        return (
+          <svg
+            width={iconPx}
+            height={iconPx}
+            viewBox="0 0 36 36"
+            fill="none"
+            className="text-white"
+          >
+            <rect
+              x="4.5"
+              y="8.5"
+              width="27"
+              height="19"
+              rx="4.5"
+              stroke="currentColor"
+              strokeWidth="2.4"
+            />
+            <rect x="8.5" y="13" width="3" height="3" rx="0.8" fill="currentColor" />
+            <rect x="13.5" y="13" width="3" height="3" rx="0.8" fill="currentColor" />
+            <rect x="18.5" y="13" width="3" height="3" rx="0.8" fill="currentColor" />
+            <rect x="23.5" y="13" width="4" height="3" rx="0.8" fill="currentColor" />
+            <rect x="8.5" y="18" width="4" height="2.8" rx="0.8" fill="currentColor" />
+            <rect x="14" y="18" width="8.5" height="2.8" rx="0.8" fill="currentColor" />
+            <rect x="24" y="18" width="3.5" height="2.8" rx="0.8" fill="currentColor" />
+            <rect x="11.5" y="22.5" width="13" height="2.4" rx="1.2" fill="currentColor" />
+          </svg>
+        );
       case "messenger":
         return (
           <svg
