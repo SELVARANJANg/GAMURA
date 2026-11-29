@@ -322,6 +322,29 @@ export default function StoreAppGlyph({
             <rect x="11.5" y="22.5" width="13" height="2.4" rx="1.2" fill="currentColor" />
           </svg>
         );
+      case "gchat":
+        return (
+          <svg
+            width={iconPx}
+            height={iconPx}
+            viewBox="0 0 36 36"
+            fill="none"
+            className="text-white"
+          >
+            <path
+              d="M18 6C11.4 6 6 10.9 6 17c0 2.7 1.1 5.2 2.9 7.1L7.3 29.5l5.9-1.9c1.5.5 3.1.8 4.8.8 6.6 0 12-4.9 12-11.4C30 10.9 24.6 6 18 6Z"
+              fill="currentColor"
+            />
+            <path
+              d="M21.8 14.3a5 5 0 1 0 1.4 3.5h-4.4"
+              stroke="#EA580C"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path d="M29.5 6.5l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1 1-2.2Z" fill="currentColor" />
+          </svg>
+        );
       case "messenger":
         return (
           <svg

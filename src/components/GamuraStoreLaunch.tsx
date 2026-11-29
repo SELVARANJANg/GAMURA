@@ -773,6 +773,7 @@ export default function GamuraStoreLaunch({
       app.id === "gamura-operator" ||
       app.id === "gamura-virus" ||
       app.id === "gamura-keyboard" ||
+      app.id === "gamura-chat" ||
       isExternalDirectLaunch;
     const stats = getLiveStats(app);
     const currentUserStars =
@@ -790,7 +791,7 @@ export default function GamuraStoreLaunch({
         app.id === "gamura-keyboard"
       ) {
         window.location.assign(app.url);
-      } else if (!isExternalDirectLaunch) {
+      } else if (app.id !== "gamura-chat" && !isExternalDirectLaunch) {
         setSelectedApp(app);
       }
     };
@@ -979,6 +980,25 @@ export default function GamuraStoreLaunch({
       );
     }
 
+    if (app.id === "gamura-chat") {
+      return (
+        <div
+          key={app.id}
+          className="w-full flex items-center gap-3.5 py-3.5 px-2.5 sm:px-3 rounded-2xl hover:bg-[#F5F5F7] transition-colors text-left"
+        >
+          <a
+            href={app.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-3.5 flex-1 min-w-0 cursor-pointer"
+          >
+            {rowMainContent}
+          </a>
+          {rowActionButtons}
+        </div>
+      );
+    }
+
     return (
       <div
         key={app.id}
@@ -1080,7 +1100,8 @@ export default function GamuraStoreLaunch({
       app.id === "gamura-greetings" ||
       app.id === "gamura-operator" ||
       app.id === "gamura-virus" ||
-      app.id === "gamura-keyboard" ? (
+      app.id === "gamura-keyboard" ||
+      app.id === "gamura-chat" ? (
       <a
         key={app.id}
         href={app.url}
@@ -1589,7 +1610,8 @@ export default function GamuraStoreLaunch({
                       app.id === "gamura-greetings" ||
                       app.id === "gamura-operator" ||
                       app.id === "gamura-virus" ||
-                      app.id === "gamura-keyboard" ? (
+                      app.id === "gamura-keyboard" ||
+                      app.id === "gamura-chat" ? (
                       <a
                         key={app.id}
                         href={app.url}
@@ -1717,6 +1739,7 @@ export default function GamuraStoreLaunch({
                   </div>
                   <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
                     {[
+                      "gamura-chat",
                       "gamura-keyboard",
                       "gamura-virus",
                       "gamura-operator",

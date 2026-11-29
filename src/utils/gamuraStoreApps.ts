@@ -36,6 +36,7 @@ export type StoreIconKind =
   | "operator"
   | "virus"
   | "keyboard"
+  | "gchat"
   | "letter";
 
 export interface StoreAppItem {
@@ -94,6 +95,10 @@ export const GAMURA_KEYBOARD_LOGO_URL =
   "/assets/aistudio/icon-512_f66055ac.png";
 export const GAMURA_KEYBOARD_LOGO_FALLBACK =
   "/assets/aistudio/icon-192_96ab5163.png";
+export const GAMURA_CHAT_LOGO_URL =
+  "/assets/aistudio/1795968442315_c901eb26.png";
+export const GAMURA_CHAT_LOGO_FALLBACK =
+  "https://lh3.googleusercontent.com/d/1s7EhFf1ofsFOYIzTS-EekAwFGneR55CR=w512";
 
 const driveLogo = (id: string) => ({
   logoUrl: `https://lh3.googleusercontent.com/d/${id}=w512`,
@@ -874,6 +879,28 @@ export const BUILTIN_STORE_APPS: StoreAppItem[] = [
     version: "1.0",
     age: "3+",
     chart: "No. 1 Keyboard",
+    dl: "Featured",
+    size: "Web · 1 MB",
+    isBuiltin: true,
+  },
+  {
+    id: "gamura-chat",
+    name: "GAMURA CHAT (Gchat)",
+    cat: "Social",
+    tag: "Fast real-time messaging & community hub",
+    desc: "Connect, message, and collaborate in real time with GAMURA CHAT (Gchat) — a sleek instant messaging experience across the Gamura ecosystem.",
+    url: "https://gamurachat.vercel.app/",
+    c1: "#FBBF24",
+    c2: "#EA580C",
+    iconKind: "gchat",
+    logoUrl: GAMURA_CHAT_LOGO_URL,
+    logoFallbackUrl: GAMURA_CHAT_LOGO_FALLBACK,
+    logoBg: "#F5EFE3",
+    logoFit: "contain",
+    rating: 4.9,
+    version: "1.0",
+    age: "3+",
+    chart: "No. 1 Chat",
     dl: "Featured",
     size: "Web · 1 MB",
     isBuiltin: true,
