@@ -230,6 +230,7 @@ import GamuraGreetingsPage from "./components/GamuraGreetingsPage";
 import GamuraOperatorPage from "./components/GamuraOperatorPage";
 import GamuraVirusPage from "./components/GamuraVirusPage";
 import GamuraKeyboardPage from "./components/GamuraKeyboardPage";
+import GamuraFeedbackPage from "./components/GamuraFeedbackPage";
 import {
   UNIVERSE_APPS_EVENT,
   UNIVERSE_APPS_KEY,
@@ -9093,6 +9094,7 @@ export default function App() {
   | "gamura-operator"
   | "gamura-virus"
   | "gamura-keyboard"
+  | "feedback"
   | "privacy"
   | "terms"
   | "license"
@@ -9189,6 +9191,9 @@ export default function App() {
     "features",
     "pricing",
     "about",
+    "feedback",
+    "gamura-feedback",
+    "gfeedback",
     "contact",
     "terms",
     "privacy",
@@ -9403,6 +9408,9 @@ export default function App() {
     if (lower === "login") return { page: "login", claimed: null, shortSlug: null, prefillHandle: "" };
     if (lower === "history") return { page: "history", claimed: null, shortSlug: null, prefillHandle: "" };
     if (lower === "about") return { page: "about", claimed: null, shortSlug: null, prefillHandle: "" };
+    if (lower === "feedback" || lower === "gamura-feedback" || lower === "gfeedback") {
+      return { page: "feedback", claimed: null, shortSlug: null, prefillHandle: "" };
+    }
     if (lower === "gg") return { page: "gg", claimed: null, shortSlug: null, prefillHandle: "" };
     if (lower === "white-page") return { page: "white-page", claimed: null, shortSlug: null, prefillHandle: "" };
     if (lower === "join-selvaranjan") return { page: "join-selvaranjan", claimed: null, shortSlug: null, prefillHandle: "" };
@@ -13234,6 +13242,89 @@ ${targetContext}`;
             </div>
           </motion.div>
 
+          {/* Unique Apple-Style Rare Feedback Portal Button */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, delay: 0.08 }}
+            className="flex justify-center"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                window.history.pushState({}, "", "/feedback");
+                setCurrentPage("feedback");
+                window.scrollTo(0, 0);
+              }}
+              aria-label="Open GAMURA Feedback"
+              className="group relative w-full rounded-[24px] p-[1.5px] bg-gradient-to-r from-amber-300/85 via-orange-500/85 to-yellow-300/75 dark:from-amber-400/65 dark:via-orange-500/75 dark:to-amber-200/45 shadow-[0_14px_38px_-12px_rgba(238,90,0,0.38)] hover:shadow-[0_20px_48px_-10px_rgba(238,90,0,0.52)] active:scale-[0.99] transition-all duration-300 cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+            >
+              <div className="relative overflow-hidden rounded-[22.5px] bg-gradient-to-b from-white via-zinc-50/95 to-zinc-100/90 dark:from-zinc-900 dark:via-zinc-900/95 dark:to-black px-5 py-4 md:px-6 md:py-5 flex items-center gap-4">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 bg-gradient-to-r from-transparent via-white/70 dark:via-amber-200/15 to-transparent -skew-x-12 translate-x-0 group-hover:translate-x-[420%] transition-transform duration-700 ease-out"
+                />
+                <div className="relative shrink-0 w-12 h-12 md:w-14 md:h-14 rounded-[15px] shadow-[0_8px_20px_rgba(238,90,0,0.38)] group-hover:scale-105 transition-transform duration-200">
+                  <svg viewBox="0 0 120 120" className="w-full h-full rounded-[15px]" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="aboutFbGrad1" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stopColor="#ffc233" />
+                        <stop offset="0.55" stopColor="#ff8f0f" />
+                        <stop offset="1" stopColor="#ee5a00" />
+                      </linearGradient>
+                      <linearGradient id="aboutFbGrad2" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stopColor="#fff" stopOpacity="0.4" />
+                        <stop offset="0.5" stopColor="#fff" stopOpacity="0" />
+                      </linearGradient>
+                    </defs>
+                    <rect width="120" height="120" rx="27" fill="url(#aboutFbGrad1)" />
+                    <rect width="120" height="120" rx="27" fill="url(#aboutFbGrad2)" />
+                    <path
+                      d="M81.3 43.1A26 26 0 1 0 86 58H64"
+                      fill="none"
+                      stroke="#fff"
+                      strokeWidth="10"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M38 79l-9 15 22-8z"
+                      fill="#fff"
+                      stroke="#fff"
+                      strokeWidth="4"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M94 22l2.6 7.2 7.2 2.6-7.2 2.6L94 41.6l-2.6-7.2-7.2-2.6 7.2-2.6z"
+                      fill="#fff"
+                    />
+                  </svg>
+                </div>
+
+                <div className="relative flex-1 min-w-0">
+                  <span className="block text-[10px] font-bold uppercase tracking-[0.22em] text-amber-600 dark:text-amber-400">
+                    Services &amp; Diagnostics
+                  </span>
+                  <span className="mt-0.5 block text-base md:text-lg font-semibold tracking-tight text-zinc-950 dark:text-white">
+                    GAMURA Feedback
+                  </span>
+                  <span className="mt-0.5 block text-xs md:text-[13px] text-zinc-500 dark:text-zinc-400 truncate">
+                    Report issues, share suggestions &amp; attach device logs
+                  </span>
+                </div>
+
+                <div className="relative shrink-0 flex items-center gap-2">
+                  <span className="hidden sm:inline-block text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-700 dark:text-amber-300 whitespace-nowrap">
+                    Feedback
+                  </span>
+                  <span className="w-9 h-9 rounded-full bg-gradient-to-br from-[#ffb340] via-[#ff8f0f] to-[#ee5a00] text-white shadow-[0_4px_14px_rgba(238,90,0,0.42)] flex items-center justify-center group-hover:translate-x-0.5 transition-transform duration-200">
+                    <ArrowUpRight size={17} strokeWidth={2.2} />
+                  </span>
+                </div>
+              </div>
+            </button>
+          </motion.div>
+
           <div className="w-full max-w-[280px] md:max-w-md mx-auto aspect-square rounded-3xl overflow-hidden shadow-2xl border border-zinc-100 dark:border-zinc-800/50 bg-zinc-50 dark:bg-zinc-900/50 flex items-center justify-center">
             <SafeImage
               srcs={secondaryLogoSources}
@@ -14062,6 +14153,21 @@ ${targetContext}`;
         onBackStore={() => {
           window.history.pushState({}, "", "/launch");
           setCurrentPage("launch");
+        }}
+      />
+    );
+  }
+
+  if (currentPage === "feedback") {
+    return (
+      <GamuraFeedbackPage
+        onBackHome={() => {
+          window.history.pushState({}, "", "/");
+          setCurrentPage("home");
+        }}
+        onBackAbout={() => {
+          window.history.pushState({}, "", "/about");
+          setCurrentPage("about");
         }}
       />
     );

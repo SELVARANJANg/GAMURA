@@ -1,0 +1,701 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>GAMURA Feedback</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: iOS-style app shell. Glass nav on top, grouped inset lists, glass tab bar, bottom sheets. */
+:root{
+  --bg:#f2f2f7; --surface:#ffffff; --fg:#1c1c1e; --muted:#6c6c70;
+  --line:rgba(60,60,67,.2); --field:#e9e9ee; --glass:rgba(242,242,247,.82);
+  --accent:#d97100; --accent-ink:#8a4a00; --accent-soft:rgba(217,113,0,.13); --on-accent:#ffffff;
+  --danger:#d70015; --ok:#1e8e3e; --warn:#b26a00;
+  --shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.08);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#000000; --surface:#1c1c1e; --fg:#f5f5f7; --muted:#9a9aa1;
+  --line:rgba(84,84,88,.65); --field:#2c2c2e; --glass:rgba(0,0,0,.72);
+  --accent:#ff9f0a; --accent-ink:#ffb340; --accent-soft:rgba(255,159,10,.17); --on-accent:#1a0f00;
+  --danger:#ff453a; --ok:#32d74b; --warn:#ffb340; --shadow:0 8px 24px rgba(0,0,0,.5); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#000000; --surface:#1c1c1e; --fg:#f5f5f7; --muted:#9a9aa1;
+  --line:rgba(84,84,88,.65); --field:#2c2c2e; --glass:rgba(0,0,0,.72);
+  --accent:#ff9f0a; --accent-ink:#ffb340; --accent-soft:rgba(255,159,10,.17); --on-accent:#1a0f00;
+  --danger:#ff453a; --ok:#32d74b; --warn:#ffb340; --shadow:0 8px 24px rgba(0,0,0,.5); color-scheme:dark}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.35 var(--font);-webkit-font-smoothing:antialiased;min-height:100%}
+body.lock{overflow:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.ic{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ic.fill{fill:currentColor;stroke:none}
+
+/* nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-bottom:.5px solid transparent;transition:border-color .2s}
+.nav.scrolled{border-color:var(--line)}
+.navin{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;height:48px;position:relative}
+.nbtn{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;color:var(--accent);border-radius:12px}
+.nbtn.more{color:var(--fg)}
+.ntitle{text-align:center;font-weight:600;font-size:17px;opacity:0;transition:opacity .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scrolled .ntitle{opacity:1}
+.menu{position:absolute;right:0;top:46px;min-width:230px;background:var(--surface);border-radius:14px;box-shadow:var(--shadow);padding:6px;z-index:25}
+.menu button{display:flex;width:100%;align-items:center;gap:12px;border:0;background:none;padding:12px;border-radius:10px;text-align:left;font-size:16px}
+.menu button:hover{background:var(--field)}
+.menu small{margin-left:auto;color:var(--muted);font-size:14px}
+
+/* type */
+h1.large{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.sub{margin:4px 0 0;color:var(--muted);font-size:15px}
+main{padding-block:10px calc(110px + env(safe-area-inset-bottom,0px))}
+.view>*+*{margin-top:0}
+.brand{display:flex;align-items:center;gap:14px;margin:4px 0 18px}
+.brand h1{font-size:30px}
+.logo{width:58px;height:58px;border-radius:13px;flex:none;box-shadow:0 6px 16px rgba(242,106,0,.32)}
+.pagehead{margin:6px 0 18px}
+
+/* banner */
+.banner{display:flex;gap:10px;align-items:flex-start;background:var(--accent-soft);color:var(--accent-ink);border-radius:14px;padding:12px 12px 12px 16px;font-size:15px;margin-bottom:16px}
+.banner p{margin:0;flex:1}
+.bx{border:0;background:rgba(120,120,128,.18);color:var(--muted);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;padding:0}
+.bx .ic{width:14px;height:14px}
+
+/* segmented */
+.seg{--n:2;--i:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--field);border-radius:10px;padding:2px;position:relative;margin-bottom:16px}
+.seg .th{position:absolute;top:2px;bottom:2px;left:2px;width:calc((100% - 4px)/var(--n));background:var(--surface);border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.18);transform:translateX(calc(100% * var(--i)));transition:transform .25s cubic-bezier(.3,.8,.3,1)}
+.seg button{position:relative;z-index:1;border:0;background:none;height:34px;font-size:14px;font-weight:600;border-radius:8px}
+
+/* groups and rows */
+.group{background:var(--surface);border-radius:14px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px;width:100%;border:0;background:none;text-align:left}
+.row+.row{border-top:.5px solid var(--line)}
+.row .lbl{flex:1;min-width:0}
+.row .val{color:var(--muted);text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+.row .val.set{color:var(--fg)}
+.row .chev{width:16px;height:16px;color:var(--muted);opacity:.7}
+.row.bad .val{color:var(--danger)}
+.row small{display:block;color:var(--muted);font-size:13px}
+.row input[type=date],.row input[type=time]{border:0;background:var(--field);border-radius:8px;padding:8px 10px;font-size:16px}
+.box.bad,.field.bad{outline:1.5px solid var(--danger)}
+.box{padding:14px 16px 12px}
+.box textarea{width:100%;border:0;background:none;resize:none;outline:none;line-height:1.35;min-height:132px;display:block}
+.box textarea::placeholder,.field input::placeholder{color:var(--muted);opacity:.85}
+.count{text-align:right;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;padding-bottom:8px;border-bottom:.5px solid var(--line)}
+.attach{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:12px}
+.thumbs{display:flex;gap:10px;flex-wrap:wrap}
+.thumb{position:relative;width:64px;height:64px;border-radius:10px;background:var(--field);display:grid;place-items:center;text-align:center}
+.thumb img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+.thumb.vid{color:var(--muted);font-size:10px;padding:4px;line-height:1.1;overflow:hidden}
+.thumb.vid .ic{width:22px;height:22px;display:block;margin:0 auto 2px}
+.rm{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;border:2px solid var(--surface);background:var(--danger);color:#fff;display:grid;place-items:center;padding:0}
+.rm .ic{width:12px;height:12px;stroke-width:2.6}
+.addtile{width:64px;height:64px;border-radius:10px;border:1.5px dashed var(--muted);background:none;color:var(--muted);display:grid;place-items:center}
+.addtile .ic{width:30px;height:30px;stroke-width:1.4}
+.atext{color:var(--muted);font-size:15px}
+.field{padding:0 16px;display:flex;align-items:center;min-height:52px}
+.field input{width:100%;border:0;background:none;outline:none;height:50px}
+.err{color:var(--danger);font-size:13px;margin:6px 16px 0}
+.err:empty{display:none}
+.hint{color:var(--muted);font-size:13px;margin:6px 16px 0}
+.gap{height:16px}
+
+/* switch */
+.sw{width:51px;height:31px;border-radius:16px;border:0;background:var(--field);position:relative;padding:0;transition:background .2s;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s}
+.sw[aria-checked="true"]{background:var(--accent)}
+.sw[aria-checked="true"]::after{transform:translateX(20px)}
+
+/* buttons */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;border:0;border-radius:14px;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:17px}
+.btn:active{filter:brightness(.92)}
+.btn:disabled{opacity:.55}
+.btn.ghost{background:var(--field);color:var(--fg)}
+.btn.danger{background:var(--danger);color:#fff}
+.btn.sm{height:44px;font-size:16px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.link{display:block;margin:14px auto 0;border:0;background:none;color:var(--accent-ink);font-weight:600;font-size:16px}
+.sendwrap{margin-top:24px}
+.pill{border:0;background:var(--accent-soft);color:var(--accent-ink);font-weight:600;font-size:15px;border-radius:999px;padding:8px 18px;min-width:76px}
+.pill.on{background:var(--accent);color:var(--on-accent)}
+
+/* services + reports */
+.tile{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;color:#fff;flex:none}
+.tile .ic{width:23px;height:23px}
+.svc{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16px;border:0;background:none;text-align:left}
+.svc+.svc{border-top:.5px solid var(--line)}
+.st{flex:1;min-width:0}
+.st b{display:block;font-weight:600}
+.st small{display:block;color:var(--muted);font-size:14px}
+.chev{width:16px;height:16px;color:var(--muted);opacity:.7;flex:none}
+.rep{display:flex;gap:12px;width:100%;padding:14px 16px;border:0;background:none;text-align:left;align-items:flex-start}
+.rep+.rep{border-top:.5px solid var(--line)}
+.dot{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none}
+.dot.issue{background:rgba(215,0,21,.12);color:var(--danger)}
+.dot.suggestion{background:var(--accent-soft);color:var(--accent-ink)}
+.dot .ic{width:19px;height:19px}
+.rep b{display:block;font-weight:600}
+.rep .meta{color:var(--muted);font-size:13px;display:block}
+.rep .snip{color:var(--muted);font-size:15px;margin:4px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.empty{display:grid;justify-items:center;text-align:center;gap:10px;padding:90px 24px;color:var(--muted)}
+.empty .ic{width:56px;height:56px;stroke-width:1.2;opacity:.6}
+.empty b{color:var(--fg);font-size:19px}
+.empty p{margin:0;max-width:30ch}
+
+/* tab bar */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabin{display:grid;grid-template-columns:repeat(3,1fr)}
+.tab{border:0;background:none;display:grid;justify-items:center;gap:2px;padding:8px 0 6px;color:var(--muted);font-size:11px;font-weight:500;position:relative}
+.tab[aria-current="page"]{color:var(--accent)}
+.tab .ic{width:26px;height:26px}
+.tab .badge{position:absolute;top:4px;left:calc(50% + 8px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--danger);color:#fff;font-size:11px;font-weight:600;display:grid;place-items:center}
+
+/* sheets */
+#sheets{position:fixed;inset:0;z-index:50;display:none}
+#sheets.on{display:block}
+.backdrop{position:absolute;inset:0;background:rgba(0,0,0,.42);opacity:0;transition:opacity .25s}
+.show .backdrop{opacity:1}
+.sheet{position:absolute;left:50%;bottom:0;width:min(100%,560px);max-height:88%;overflow:auto;background:var(--surface);border-radius:22px 22px 0 0;padding:8px max(16px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.show .sheet{transform:translate(-50%,0)}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 12px}
+.sh-title{text-align:center;font-size:17px;font-weight:600;margin:0 0 14px}
+.sh-p{color:var(--muted);font-size:16px;margin:0 0 14px}
+.plist{display:grid}
+.popt{display:flex;align-items:center;gap:12px;padding:12px 4px;border:0;background:none;text-align:left;width:100%;border-radius:10px}
+.popt+.popt{border-top:.5px solid var(--line)}
+.popt span:not(.tile){flex:1;min-width:0}
+.popt b{display:block;font-weight:500}
+.popt small{display:block;color:var(--muted);font-size:14px}
+.popt .ck{color:var(--accent);width:22px;height:22px}
+.chk{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:15px;margin-top:6px}
+.chk input{width:20px;height:20px;accent-color:var(--accent)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:12px 0;font-size:15px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;text-align:right;min-width:0;overflow-wrap:anywhere}
+.body{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:16px}
+.chip{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px}
+.chip.issue{background:rgba(215,0,21,.12);color:var(--danger)}
+.chip.suggestion{background:var(--accent-soft);color:var(--accent-ink)}
+.chip.saved{background:rgba(120,120,128,.16);color:var(--muted)}
+.rid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:var(--muted)}
+.dh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.imgs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.imgs img{width:84px;height:84px;object-fit:cover;border-radius:10px}
+pre.logpre{background:var(--bg);border-radius:12px;padding:12px;font-size:11px;line-height:1.4;max-height:180px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 12px}
+details{background:var(--bg);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+summary{font-weight:500;cursor:pointer}
+.done{display:grid;justify-items:center;text-align:center;gap:6px;padding:8px 0 4px}
+.done .big{width:68px;height:68px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+.done .big .ic{width:36px;height:36px;stroke-width:2.6}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.done h3{margin:8px 0 0;font-size:22px}
+
+/* check list */
+.chk-row{display:flex;gap:12px;align-items:flex-start;padding:12px 16px}
+.chk-row+.chk-row{border-top:.5px solid var(--line)}
+.chk-row .ic{width:22px;height:22px;margin-top:1px}
+.chk-row.ok .ic{color:var(--ok)}
+.chk-row.warn .ic{color:var(--warn)}
+.chk-row.info .ic{color:var(--muted)}
+.chk-row b{display:block;font-weight:600}
+.chk-row small{color:var(--muted);font-size:14px}
+.sec{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:24px 16px 8px}
+.steps{margin:0;padding:0 16px 0 36px;color:var(--muted);font-size:15px}
+.steps li{margin:4px 0}
+.cnt{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+
+#toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:rgba(40,40,44,.94);color:#fff;padding:11px 18px;border-radius:999px;font-size:15px;font-weight:500;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:calc(100% - 32px);text-align:center;box-shadow:var(--shadow)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.shake{animation:shake .35s}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc233"/><stop offset=".55" stop-color="#ff8f0f"/><stop offset="1" stop-color="#ee5a00"/></linearGradient>
+    <linearGradient id="lg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <symbol id="logo" viewBox="0 0 120 120">
+    <rect width="120" height="120" rx="27" fill="url(#lg1)"/>
+    <rect width="120" height="120" rx="27" fill="url(#lg2)"/>
+    <path d="M81.3 43.1A26 26 0 1 0 86 58H64" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M38 79l-9 15 22-8z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M94 22l2.6 7.2 7.2 2.6-7.2 2.6L94 41.6l-2.6-7.2-7.2-2.6 7.2-2.6z" fill="#fff"/>
+  </symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2.5"/><path d="M10.5 9.5v5l4-2.5z"/></symbol>
+  <symbol id="i-bubble" viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 011 1v9a1 1 0 01-1 1h-9l-4.5 3.5V16H5a1 1 0 01-1-1V6a1 1 0 011-1z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-tray" viewBox="0 0 24 24"><path d="M4 13l2.5-7h11L20 13v5a1 1 0 01-1 1H5a1 1 0 01-1-1v-5zM4 13h4.5l1 2h5l1-2H20"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></symbol>
+  <symbol id="i-aid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-bug" viewBox="0 0 24 24"><path d="M12 8c2.8 0 4.5 2 4.5 4.6S14.8 18 12 18s-4.5-2.8-4.5-5.4S9.2 8 12 8zM9 7l-2-2M15 7l2-2M7.5 12H4M16.5 12H20M8 16l-3 2M16 16l3 2M12 8v10"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.6 10.8c.6.5.9 1.1.9 1.7V16h5.4v-.5c0-.6.3-1.2.9-1.7A6 6 0 0012 3z"/></symbol>
+  <symbol id="i-kbd" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="2.5"/><path d="M7 11h.01M11 11h.01M15 11h.01M7 15h10"/></symbol>
+  <symbol id="i-remote" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="18" rx="4"/><circle cx="12" cy="8" r="1"/><path d="M10.5 13h3M10.5 16.5h3"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.2-2.9 7.6-7 9.5-4.1-1.9-7-5.3-7-9.5V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></symbol>
+</svg>
+
+<header class="nav" id="nav">
+  <div class="wrap navin">
+    <button class="nbtn" id="back" hidden aria-label="Back"><svg class="ic"><use href="#i-back"/></svg></button>
+    <span id="navgap"></span>
+    <div class="ntitle" id="ntitle">GAMURA Feedback</div>
+    <button class="nbtn more" id="moreBtn" aria-label="More options" aria-haspopup="menu" aria-expanded="false"><svg class="ic fill"><use href="#i-more"/></svg></button>
+    <div class="menu" id="menu" role="menu" hidden>
+      <button role="menuitem" data-m="logs"><svg class="ic"><use href="#i-pulse"/></svg>Logs</button>
+      <button role="menuitem" data-m="aid"><svg class="ic"><use href="#i-aid"/></svg>First aid</button>
+      <button role="menuitem" data-m="theme"><svg class="ic"><use href="#i-sun"/></svg>Appearance<small id="themeVal">Auto</small></button>
+      <button role="menuitem" data-m="about"><svg class="ic"><use href="#i-info"/></svg>About</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+
+  <section class="view" id="v-feedback">
+    <div class="brand">
+      <svg class="logo" role="img" aria-label="GAMURA Feedback logo"><use href="#logo"/></svg>
+      <div><h1 class="large">GAMURA Feedback</h1><p class="sub">Services &amp; Feedback</p></div>
+    </div>
+    <div class="banner" id="banner"><p>Report a problem every time you see it. Clear reports get fixed faster.</p><button class="bx" id="bannerX" aria-label="Dismiss tip"><svg class="ic"><use href="#i-x"/></svg></button></div>
+
+    <div class="seg" id="seg" role="radiogroup" aria-label="Report type"><span class="th"></span>
+      <button role="radio" aria-checked="true" data-type="issue">Issues</button>
+      <button role="radio" aria-checked="false" data-type="suggestion">Suggestions</button>
+    </div>
+
+    <div class="group box" id="descBox">
+      <textarea id="text" rows="6" maxlength="1000" aria-label="Describe your report"></textarea>
+      <div class="count" id="count">0/1000</div>
+      <div class="attach">
+        <div class="thumbs" id="thumbs"></div>
+        <button class="addtile" id="addBtn" aria-label="Add an image or short video"><svg class="ic"><use href="#i-plus"/></svg></button>
+        <span class="atext" id="atext">Add an image or short video</span>
+      </div>
+      <input type="file" id="file" accept="image/*,video/*" multiple hidden>
+    </div>
+    <div class="err" id="err-text"></div>
+
+    <div class="gap"></div>
+    <div class="group">
+      <button class="row" id="rowItem"><span class="lbl">Select item</span><span class="val" id="valItem">Required</span><svg class="ic chev"><use href="#i-chev"/></svg></button>
+      <button class="row" id="rowIssue"><span class="lbl">Select issue</span><span class="val" id="valIssue">Required</span><svg class="ic chev"><use href="#i-chev"/></svg></button>
+      <button class="row" id="rowTime"><span class="lbl">Time</span><span class="val" id="valTime">Required</span><svg class="ic chev"><use href="#i-chev"/></svg></button>
+    </div>
+    <div class="err" id="err-item"></div><div class="err" id="err-issue"></div><div class="err" id="err-time"></div>
+
+    <div class="gap"></div>
+    <div class="group field" id="contactBox"><input id="contact" type="text" inputmode="email" autocomplete="email" placeholder="Phone number/Email" aria-label="Phone number or email"></div>
+    <div class="err" id="err-contact"></div>
+    <div class="hint">Optional. Used only to reply about this report.</div>
+
+    <div class="gap"></div>
+    <div class="group" id="logsGroup">
+      <div class="row"><span class="lbl">Add logs</span><button class="sw" id="sw" role="switch" aria-checked="false" aria-label="Add logs"></button></div>
+      <button class="row" id="rowLogs" hidden><span class="lbl"><span id="logsInfo">Diagnostics attached</span></span><span class="val set" style="color:var(--accent-ink)">Manage</span><svg class="ic chev"><use href="#i-chev"/></svg></button>
+    </div>
+
+    <div class="sendwrap"><button class="btn" id="send">Send</button></div>
+  </section>
+
+  <section class="view" id="v-services" hidden>
+    <div class="pagehead"><h1 class="large">Services</h1><p class="sub">Pick a GAMURA service to report on.</p></div>
+    <div class="group" id="svcList"></div>
+  </section>
+
+  <section class="view" id="v-reports" hidden>
+    <div class="pagehead"><h1 class="large">My reports</h1><p class="sub" id="repSub">Saved on this device.</p></div>
+    <div class="seg" id="filter" style="--n:3" role="radiogroup" aria-label="Filter reports"><span class="th"></span>
+      <button role="radio" aria-checked="true" data-f="all">All</button>
+      <button role="radio" aria-checked="false" data-f="issue">Issues</button>
+      <button role="radio" aria-checked="false" data-f="suggestion">Suggestions</button>
+    </div>
+    <div id="repList"></div>
+  </section>
+
+  <section class="view" id="v-logs" hidden>
+    <div class="pagehead"><h1 class="large">Logs</h1><p class="sub">Record what happens on this device while you reproduce a problem.</p></div>
+    <div class="sec" style="margin-top:0">Log types</div>
+    <div class="group" id="logTypes"></div>
+    <div class="sec">How to generate logs</div>
+    <ol class="steps"><li>Tap Start on the log types that match your problem.</li><li>Reproduce the issue you ran into.</li><li>Come back here and tap Finish and attach.</li></ol>
+    <div class="sendwrap"><button class="btn" id="logFinish">Finish and attach</button><button class="link" id="logClear">Clear recorded lines</button></div>
+  </section>
+
+  <section class="view" id="v-aid" hidden>
+    <div class="pagehead"><h1 class="large">First aid</h1><p class="sub">Check this device and fix common problems.</p></div>
+    <button class="btn" id="runCheck">Run quick check</button>
+    <div id="checkOut" style="margin-top:16px"></div>
+    <div class="sec">Common problems</div>
+    <details><summary>Send does nothing</summary><p class="sh-p" style="margin:8px 0 0">A red message under a field means that field needs attention. Description needs at least 10 characters, and item, issue and time are required for issues.</p></details>
+    <details><summary>An attachment will not add</summary><p class="sh-p" style="margin:8px 0 0">You can add up to 6 files. Images are shrunk and saved with the report. Videos up to 100 MB are listed by name only, so attach them when you share the report.</p></details>
+    <details><summary>My reports are missing</summary><p class="sh-p" style="margin:8px 0 0">Reports live in this browser. Private windows and cleared site data remove them, so copy a report from its detail screen to keep a backup.</p></details>
+    <div class="sec">Reset</div>
+    <div class="group">
+      <button class="row" id="clrDraft"><span class="lbl">Clear unsent draft</span></button>
+      <button class="row" id="clrAll"><span class="lbl" style="color:var(--danger)">Delete all reports</span></button>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs" id="tabs" aria-label="Main">
+  <div class="wrap tabin">
+    <button class="tab" data-v="feedback"><svg class="ic"><use href="#i-bubble"/></svg><span>Feedback</span></button>
+    <button class="tab" data-v="services"><svg class="ic"><use href="#i-grid"/></svg><span>Services</span></button>
+    <button class="tab" data-v="reports"><svg class="ic"><use href="#i-tray"/></svg><span>My reports</span><span class="badge" id="badge" hidden>0</span></button>
+  </div>
+</nav>
+
+<div id="sheets"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic=(n,c='')=>`<svg class="ic ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},
+  del(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+const fmt=iso=>{const d=new Date(iso);return isNaN(d)?'Unknown':d.toLocaleString(undefined,{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})};
+
+/* ---------- data ---------- */
+const SERVICES=[
+  {id:'chat',name:'GAMURA Chat',desc:'Messaging, profiles and unique IDs',icon:'bubble',c1:'#ffc233',c2:'#ee5a00'},
+  {id:'keyboard',name:'GAMURA Keyboard',desc:'Installable keyboard with themes',icon:'kbd',c1:'#5ac8fa',c2:'#0a6cff'},
+  {id:'remote',name:'GAMURA Remote',desc:'Control TV, PC, fan and lights',icon:'remote',c1:'#bf5af2',c2:'#5e5ce6'},
+  {id:'clearscan',name:'Clearscan',desc:'Malware scan and link safety',icon:'shield',c1:'#3ddc84',c2:'#0a9d6a'},
+  {id:'feedback',name:'GAMURA Feedback',desc:'This app',icon:'spark',c1:'#ff8a5c',c2:'#e0372b'},
+  {id:'account',name:'Account and profile',desc:'Sign-in, ID and privacy',icon:'user',c1:'#9a9aa3',c2:'#48484d'},
+  {id:'system',name:'Device and system',desc:'Battery, performance, display',icon:'gear',c1:'#64d2ff',c2:'#3a6fe0'}
+];
+const ISSUES={
+  chat:['Messages are not sending','Cannot register or sign in','Profile or unique ID problem','Notifications are missing','App crashes or freezes','Other'],
+  keyboard:['Keys do not respond','Theme or layout problem','Cannot install','Wrong suggestions','Other'],
+  remote:['Device not found','Connection keeps dropping','Buttons do not work','Pairing fails','Other'],
+  clearscan:['Scan gets stuck','False detection','Link checker is wrong','Scan is slow','Other'],
+  feedback:['Cannot send a report','Attachment fails','Reports are missing','Other'],
+  account:['Cannot sign in','Profile will not save','Privacy setting problem','Other'],
+  system:['Battery drains during normal usage','App is slow','Screen or display problem','Network problem','Other'],
+  other:['Other']
+};
+const svc=id=>SERVICES.find(s=>s.id===id);
+const tile=s=>`<span class="tile" style="background:linear-gradient(145deg,${s.c1},${s.c2})">${ic(s.icon)}</span>`;
+const PH_ISSUE="Describe the issue you've encountered.\n1. In which service or on which screen did it happen?\n2. What did you do right before it appeared?\n3. Anything else that helps us fix it?";
+const PH_SUG="Tell us how you'd like to improve GAMURA.";
+
+/* ---------- state ---------- */
+const S={type:'issue',text:'',item:null,issue:null,time:null,contact:store.get('gf.contact',''),images:[],videos:[],logsOn:false,logs:null,filter:'all'};
+(()=>{const d=store.get('gf.draft',null);if(d)['type','text','item','issue','time','images','logsOn','logs'].forEach(k=>{if(d[k]!==undefined)S[k]=d[k]})})();
+let dt;
+const saveDraft=()=>{clearTimeout(dt);dt=setTimeout(()=>{const o={type:S.type,text:S.text,item:S.item,issue:S.issue,time:S.time,images:S.images,logsOn:S.logsOn,logs:S.logs};if(!store.set('gf.draft',o)){o.images=[];store.set('gf.draft',o)}},300)};
+
+/* ---------- toast + sheets ---------- */
+let tt;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
+const sheets=$('#sheets');let tok=0;
+function closeSheet(){const t=++tok;sheets.classList.remove('show');document.body.classList.remove('lock');setTimeout(()=>{if(t===tok){sheets.classList.remove('on');sheets.innerHTML=''}},260)}
+function openSheet(html,mount){tok++;sheets.innerHTML=`<div class="backdrop" data-close></div><div class="sheet" role="dialog" aria-modal="true">${html}</div>`;sheets.classList.add('on');void sheets.offsetWidth;sheets.classList.add('show');document.body.classList.add('lock');const el=$('.sheet',sheets);if(mount)mount(el);const f=$('[data-focus]',el);if(f)f.focus()}
+sheets.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();closeMenu()}});
+function pickSheet(title,opts,sel,onPick){
+  openSheet(`<div class="grab"></div><h3 class="sh-title">${esc(title)}</h3><div class="plist">${opts.map(o=>`<button class="popt" data-v="${esc(o.id)}">${o.icon||''}<span><b>${esc(o.name)}</b>${o.desc?`<small>${esc(o.desc)}</small>`:''}</span>${o.id===sel?ic('check','ck'):''}</button>`).join('')}</div>`,
+  el=>el.addEventListener('click',e=>{const b=e.target.closest('.popt');if(!b)return;const v=b.dataset.v;closeSheet();onPick(v)}));
+}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);return true}catch(e){
+    const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(ta);ta.select();
+    let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}
+}
+
+/* ---------- navigation ---------- */
+const TITLES={feedback:'GAMURA Feedback',services:'Services',reports:'My reports',logs:'Logs',aid:'First aid'};
+let view='feedback',tabView='feedback';
+function go(v){
+  view=v;const pushed=v==='logs'||v==='aid';if(!pushed)tabView=v;
+  $$('.view').forEach(x=>x.hidden=x.id!=='v-'+v);
+  $('#back').hidden=!pushed;$('#navgap').hidden=pushed;$('#tabs').hidden=pushed;
+  $$('.tab').forEach(t=>t.setAttribute('aria-current',t.dataset.v===tabView?'page':'false'));
+  $('#ntitle').textContent=TITLES[v];closeMenu();window.scrollTo(0,0);$('#nav').classList.remove('scrolled');
+  if(v==='reports')renderReports();if(v==='services')renderServices();if(v==='logs')renderLogs();if(v==='feedback')renderForm();
+}
+$$('.tab').forEach(t=>t.addEventListener('click',()=>go(t.dataset.v)));
+$('#back').addEventListener('click',()=>go(tabView));
+addEventListener('scroll',()=>$('#nav').classList.toggle('scrolled',scrollY>48),{passive:true});
+function closeMenu(){$('#menu').hidden=true;$('#moreBtn').setAttribute('aria-expanded','false')}
+$('#moreBtn').addEventListener('click',e=>{e.stopPropagation();const m=$('#menu');m.hidden=!m.hidden;$('#moreBtn').setAttribute('aria-expanded',String(!m.hidden))});
+document.addEventListener('click',e=>{if(!e.target.closest('#menu')&&!e.target.closest('#moreBtn'))closeMenu()});
+let theme=store.get('gf.theme','auto');
+function applyTheme(){const r=document.documentElement;theme==='auto'?r.removeAttribute('data-theme'):r.setAttribute('data-theme',theme);$('#themeVal').textContent=theme[0].toUpperCase()+theme.slice(1)}
+$('#menu').addEventListener('click',e=>{
+  const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
+  if(m==='logs'||m==='aid')go(m);
+  else if(m==='theme'){theme={auto:'light',light:'dark',dark:'auto'}[theme];store.set('gf.theme',theme);applyTheme()}
+  else if(m==='about'){closeMenu();aboutSheet()}
+});
+function aboutSheet(){
+  openSheet(`<div class="grab"></div><div class="done"><svg class="logo" style="width:76px;height:76px;border-radius:17px"><use href="#logo"/></svg><h3>GAMURA Feedback</h3><p class="sub">Services &amp; Feedback · Version 1.0</p></div>
+  <p class="sh-p" style="text-align:center;margin-top:14px">One place to report problems and share ideas for every GAMURA service. Reports and diagnostics stay on this device until you copy and share them.</p>
+  <button class="btn ghost" data-close>Close</button>`);
+}
+
+/* ---------- segmented helper ---------- */
+function setSeg(el,i,n){el.style.setProperty('--n',n);el.style.setProperty('--i',i)}
+
+/* ---------- feedback form ---------- */
+function setVal(id,t,set){const e=$('#'+id);e.textContent=t;e.classList.toggle('set',set)}
+function renderThumbs(){
+  const n=S.images.length+S.videos.length;
+  $('#thumbs').innerHTML=S.images.map((s,i)=>`<div class="thumb"><img src="${s}" alt="Attachment ${i+1}"><button class="rm" data-rm="i${i}" aria-label="Remove image ${i+1}">${ic('minus')}</button></div>`).join('')
+   +S.videos.map((v,i)=>`<div class="thumb vid"><div>${ic('film')}${esc(v.name.length>12?v.name.slice(0,11)+'…':v.name)}</div><button class="rm" data-rm="v${i}" aria-label="Remove video ${i+1}">${ic('minus')}</button></div>`).join('');
+  $('#addBtn').hidden=n>=6;$('#atext').hidden=n>0;
+}
+function renderForm(){
+  const issue=S.type==='issue';
+  setSeg($('#seg'),issue?0:1,2);
+  $$('#seg button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.type===S.type)));
+  const ta=$('#text');if(ta.value!==S.text)ta.value=S.text;ta.placeholder=issue?PH_ISSUE:PH_SUG;
+  $('#count').textContent=`${S.text.length}/1000`;
+  const it=svc(S.item);setVal('valItem',it?it.name:'Required',!!it);
+  $('#rowIssue').hidden=!issue;$('#rowTime').hidden=!issue;$('#logsGroup').hidden=!issue;
+  setVal('valIssue',S.issue||'Required',!!S.issue);setVal('valTime',S.time?fmt(S.time):'Required',!!S.time);
+  $('#sw').setAttribute('aria-checked',String(S.logsOn&&!!S.logs));
+  $('#rowLogs').hidden=!(S.logsOn&&S.logs);
+  if(S.logs)$('#logsInfo').textContent=`Diagnostics attached · ${S.logs.split('\n').length} lines`;
+  $('#contact').value=S.contact;
+  $('#banner').hidden=!!store.get('gf.bannerOff',false);
+  renderThumbs();updateBadge();
+}
+function updateBadge(){const n=store.get('gf.reports',[]).length;const b=$('#badge');b.hidden=!n;b.textContent=n}
+const ERR_BOX={text:'#descBox',item:'#rowItem',issue:'#rowIssue',time:'#rowTime',contact:'#contactBox'};
+function clearErr(k){$('#err-'+k).textContent='';$(ERR_BOX[k]).classList.remove('bad')}
+function showErrors(e){Object.keys(ERR_BOX).forEach(k=>{$('#err-'+k).textContent=e[k]||'';$(ERR_BOX[k]).classList.toggle('bad',!!e[k])})}
+const validContact=c=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c)||/^\+?[0-9\s\-()]{7,18}$/.test(c);
+function validate(){
+  const e={};
+  if(S.text.trim().length<10)e.text='Describe it in at least 10 characters.';
+  if(!S.item)e.item='Choose the service this is about.';
+  if(S.type==='issue'){
+    if(S.item&&!S.issue)e.issue='Choose what went wrong.';
+    if(!S.time)e.time='Choose when it happened.';
+    else if(new Date(S.time)>new Date(Date.now()+60000))e.time='That time is in the future.';
+  }
+  const c=S.contact.trim();if(c&&!validContact(c))e.contact='Enter a valid email address or phone number.';
+  return e;
+}
+$('#bannerX').addEventListener('click',()=>{store.set('gf.bannerOff',true);$('#banner').hidden=true});
+$('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.type===S.type)return;S.type=b.dataset.type;if(S.type==='suggestion'){['issue','time'].forEach(clearErr)}renderForm();saveDraft()});
+$('#text').addEventListener('input',e=>{S.text=e.target.value;$('#count').textContent=`${S.text.length}/1000`;if(S.text.trim().length>=10)clearErr('text');saveDraft()});
+$('#contact').addEventListener('input',e=>{S.contact=e.target.value;clearErr('contact')});
+$('#contact').addEventListener('change',()=>store.set('gf.contact',S.contact.trim()));
+$('#addBtn').addEventListener('click',()=>$('#file').click());
+$('#thumbs').addEventListener('click',e=>{
+  const b=e.target.closest('[data-rm]');if(!b)return;const k=b.dataset.rm,i=+k.slice(1);
+  if(k[0]==='i')S.images.splice(i,1);else{try{URL.revokeObjectURL(S.videos[i].url)}catch(_){}S.videos.splice(i,1)}
+  renderThumbs();saveDraft();
+});
+function readImage(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const img=new Image();img.onerror=rej;img.onload=()=>{const k=Math.min(1,900/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};img.src=fr.result};fr.readAsDataURL(file)})}
+$('#file').addEventListener('change',async e=>{
+  const files=[...e.target.files];e.target.value='';
+  for(const f of files){
+    if(S.images.length+S.videos.length>=6){toast('You can attach up to 6 files.');break}
+    if(f.type.startsWith('image/')){try{S.images.push(await readImage(f))}catch(_){toast('Could not read '+f.name)}}
+    else if(f.type.startsWith('video/')){if(f.size>100*1048576){toast(f.name+' is over 100 MB.');continue}S.videos.push({name:f.name,size:f.size,url:URL.createObjectURL(f)})}
+    else toast('Only images and videos can be attached.');
+  }
+  renderThumbs();saveDraft();
+});
+$('#rowItem').addEventListener('click',()=>pickSheet('Select item',SERVICES.map(s=>({id:s.id,name:s.name,desc:s.desc,icon:tile(s)})),S.item,id=>{if(S.item!==id){S.item=id;S.issue=null}clearErr('item');renderForm();saveDraft()}));
+$('#rowIssue').addEventListener('click',()=>{
+  if(!S.item){toast('Select an item first.');return}
+  pickSheet('Select issue',(ISSUES[S.item]||ISSUES.other).map(n=>({id:n,name:n})),S.issue,id=>{S.issue=id;clearErr('issue');renderForm();saveDraft()});
+});
+const p2=n=>String(n).padStart(2,'0');
+const dstr=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+$('#rowTime').addEventListener('click',()=>{
+  const base=S.time?new Date(S.time):new Date();
+  openSheet(`<div class="grab"></div><h3 class="sh-title">When did it happen?</h3>
+  <div class="group"><label class="row"><span class="lbl">Date</span><input type="date" id="tDate" value="${dstr(base)}" max="${dstr(new Date())}"></label>
+  <label class="row"><span class="lbl">Time</span><input type="time" id="tTime" value="${p2(base.getHours())}:${p2(base.getMinutes())}"></label></div>
+  <div class="err" id="tErr"></div>
+  <div class="btns"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="tOk">OK</button></div>
+  <button class="link" id="tNow">Use current time</button>`,el=>{
+    $('#tNow',el).onclick=()=>{const n=new Date();$('#tDate',el).value=dstr(n);$('#tTime',el).value=`${p2(n.getHours())}:${p2(n.getMinutes())}`};
+    $('#tOk',el).onclick=()=>{
+      const d=$('#tDate',el).value,t=$('#tTime',el).value;
+      if(!d||!t){$('#tErr',el).textContent='Enter both a date and a time.';return}
+      const v=`${d}T${t}`;if(new Date(v)>new Date(Date.now()+60000)){$('#tErr',el).textContent='That time is in the future.';return}
+      S.time=v;clearErr('time');closeSheet();renderForm();saveDraft();
+    };
+  });
+});
+
+/* ---------- logs engine ---------- */
+const LOGTYPES=[
+  {id:'network',name:'Network and connection',desc:'Online state and connection quality'},
+  {id:'display',name:'Display and orientation',desc:'Screen size, rotation, theme'},
+  {id:'perf',name:'Performance',desc:'Responsiveness and memory'},
+  {id:'storage',name:'Storage',desc:'Space available to the app'},
+  {id:'battery',name:'Battery',desc:'Level and charging state'},
+  {id:'errors',name:'App errors',desc:'Script errors and failed tasks'}
+];
+const Logs={on:{},lines:[],timers:{}};
+const nowStamp=()=>new Date().toISOString().slice(11,23);
+function logLine(t,m){Logs.lines.push(`${nowStamp()} [${t}] ${m}`);if(Logs.lines.length>800)Logs.lines.shift();if(view==='logs')updateLogCounts()}
+const conn=()=>navigator.connection||{};
+function sample(id){
+  if(id==='network'){const c=conn();logLine('network',`online=${navigator.onLine} type=${c.effectiveType||'n/a'} down=${c.downlink||'n/a'}Mbps rtt=${c.rtt||'n/a'}ms`)}
+  if(id==='display')logLine('display',`viewport=${innerWidth}x${innerHeight} screen=${screen.width}x${screen.height} dpr=${devicePixelRatio} dark=${matchMedia('(prefers-color-scheme: dark)').matches}`);
+  if(id==='storage'&&navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>logLine('storage',`used=${Math.round((e.usage||0)/1048576)}MB quota=${Math.round((e.quota||0)/1048576)}MB`)).catch(()=>{});
+}
+function startLog(id){
+  Logs.on[id]=true;logLine(id,'recording started');sample(id);
+  if(id==='perf'){let last=performance.now();Logs.timers.perf=setInterval(()=>{const n=performance.now(),lag=Math.max(0,n-last-1000);last=n;const m=performance.memory?` heap=${Math.round(performance.memory.usedJSHeapSize/1048576)}MB`:'';logLine('perf',`event-loop lag=${lag.toFixed(0)}ms${m}`)},1000)}
+  if(id==='storage')Logs.timers.storage=setInterval(()=>sample('storage'),5000);
+  if(id==='battery'){
+    if(!navigator.getBattery)logLine('battery','Battery status is not available in this browser.');
+    else navigator.getBattery().then(b=>{const r=()=>logLine('battery',`level=${Math.round(b.level*100)}% charging=${b.charging}`);r();b.onlevelchange=()=>{if(Logs.on.battery)r()};b.onchargingchange=()=>{if(Logs.on.battery)r()}}).catch(()=>logLine('battery','Battery status was blocked.'));
+  }
+}
+function stopLog(id){Logs.on[id]=false;clearInterval(Logs.timers[id]);logLine(id,'recording stopped')}
+addEventListener('online',()=>{if(Logs.on.network)sample('network')});
+addEventListener('offline',()=>{if(Logs.on.network)sample('network')});
+if(navigator.connection&&navigator.connection.addEventListener)navigator.connection.addEventListener('change',()=>{if(Logs.on.network)sample('network')});
+addEventListener('resize',()=>{if(Logs.on.display)sample('display')});
+addEventListener('error',e=>{if(Logs.on.errors)logLine('errors',`${e.message} (${(e.filename||'').split('/').pop()}:${e.lineno||0})`)});
+addEventListener('unhandledrejection',e=>{if(Logs.on.errors)logLine('errors','unhandled rejection: '+(e.reason&&e.reason.message||e.reason))});
+function sysInfo(){
+  const n=navigator,c=conn();
+  return ['App: GAMURA Feedback 1.0',`Captured: ${new Date().toString()}`,`Platform: ${n.platform||'n/a'}`,`User agent: ${n.userAgent}`,`Language: ${n.language}`,`Screen: ${screen.width}x${screen.height} @${devicePixelRatio}x`,`Viewport: ${innerWidth}x${innerHeight}`,`Online: ${n.onLine}`,`Connection: ${c.effectiveType||'n/a'}`,`Device memory: ${n.deviceMemory||'n/a'} GB`,`CPU cores: ${n.hardwareConcurrency||'n/a'}`,`Appearance: ${matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}`].join('\n');
+}
+const buildLogs=()=>sysInfo()+(Logs.lines.length?'\n\n'+Logs.lines.join('\n'):'');
+function renderLogs(){
+  $('#logTypes').innerHTML=LOGTYPES.map(t=>`<div class="row"><span class="lbl">${esc(t.name)}<small>${esc(t.desc)} · <span class="cnt" data-cnt="${t.id}">0</span> lines</small></span><button class="pill ${Logs.on[t.id]?'on':''}" data-log="${t.id}">${Logs.on[t.id]?'Stop':'Start'}</button></div>`).join('');
+  updateLogCounts();
+}
+function updateLogCounts(){LOGTYPES.forEach(t=>{const e=$(`[data-cnt="${t.id}"]`);if(e)e.textContent=Logs.lines.filter(l=>l.includes(`[${t.id}]`)).length})}
+$('#logTypes').addEventListener('click',e=>{const b=e.target.closest('[data-log]');if(!b)return;const id=b.dataset.log;Logs.on[id]?stopLog(id):startLog(id);renderLogs()});
+$('#logFinish').addEventListener('click',()=>{LOGTYPES.forEach(t=>{if(Logs.on[t.id])stopLog(t.id)});S.logs=buildLogs();S.logsOn=true;saveDraft();toast('Diagnostics attached to your report');go('feedback')});
+$('#logClear').addEventListener('click',()=>{Logs.lines=[];renderLogs();toast('Recorded lines cleared')});
+
+/* logs toggle + privacy */
+function attachLogs(){S.logs=buildLogs();S.logsOn=true;renderForm();saveDraft();toast('Diagnostics attached')}
+$('#sw').addEventListener('click',()=>{
+  if(S.logsOn&&S.logs){S.logsOn=false;S.logs=null;renderForm();saveDraft();return}
+  if(store.get('gf.policy',false)){attachLogs();return}
+  openSheet(`<div class="grab"></div><h3 class="sh-title">Privacy</h3>
+  <p class="sh-p">Your report, with attachments (if any) and logs, stays on this device. It is shared only when you copy it. Logs can include device details such as browser, screen size and connection type. Choose Agree to attach them.</p>
+  <label class="chk"><input type="checkbox" id="pNo"> Don't show again</label>
+  <div class="btns"><button class="btn ghost" data-close>Don't agree</button><button class="btn" id="pYes" data-focus>Agree</button></div>`,el=>{
+    $('#pYes',el).onclick=()=>{if($('#pNo',el).checked)store.set('gf.policy',true);closeSheet();attachLogs()};
+  });
+});
+$('#rowLogs').addEventListener('click',()=>go('logs'));
+
+/* ---------- services ---------- */
+function renderServices(){
+  $('#svcList').innerHTML=SERVICES.map(s=>`<button class="svc" data-svc="${s.id}">${tile(s)}<span class="st"><b>${esc(s.name)}</b><small>${esc(s.desc)}</small></span>${ic('chev','chev')}</button>`).join('');
+}
+$('#svcList').addEventListener('click',e=>{const b=e.target.closest('[data-svc]');if(!b)return;if(S.item!==b.dataset.svc){S.item=b.dataset.svc;S.issue=null}clearErr('item');saveDraft();go('feedback');toast(svc(S.item).name+' selected')});
+
+/* ---------- reports ---------- */
+const reportsAll=()=>store.get('gf.reports',[]);
+function reportText(r){
+  const s=svc(r.item);
+  return [`GAMURA Feedback report ${r.id}`,`Type: ${r.type==='issue'?'Issue':'Suggestion'}`,`Service: ${s?s.name:r.item}`,r.issue?`Issue: ${r.issue}`:null,r.time?`Happened: ${fmt(r.time)}`:null,`Sent: ${fmt(r.ts)}`,`Contact: ${r.contact||'not given'}`,'',`Description:`,r.text,'',`Attachments: ${r.images.length} image(s), ${r.videos.length} video(s)${r.videos.length?' ('+r.videos.map(v=>v.name).join(', ')+')':''}`,r.logs?`\n--- Diagnostics ---\n${r.logs}`:null].filter(x=>x!==null).join('\n');
+}
+function renderReports(){
+  const all=reportsAll();setSeg($('#filter'),['all','issue','suggestion'].indexOf(S.filter),3);
+  $$('#filter button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.f===S.filter)));
+  const list=all.filter(r=>S.filter==='all'||r.type===S.filter);
+  $('#repSub').textContent=all.length?`${all.length} saved on this device.`:'Saved on this device.';
+  $('#filter').hidden=!all.length;
+  if(!list.length){
+    $('#repList').innerHTML=`<div class="empty">${ic('bubble')}<b>${all.length?'Nothing here':'No reports yet'}</b><p>${all.length?'No reports match this filter.':'Reports you send show up here.'}</p></div>`;return;
+  }
+  $('#repList').innerHTML=`<div class="group">${list.map(r=>{const s=svc(r.item);return `<button class="rep" data-rep="${esc(r.id)}"><span class="dot ${r.type}">${ic(r.type==='issue'?'bug':'bulb')}</span><span style="flex:1;min-width:0"><b>${esc(r.issue||(s?s.name:'Suggestion'))}</b><span class="meta">${esc(s?s.name:'')} · ${esc(fmt(r.ts))}</span><p class="snip">${esc(r.text)}</p></span>${ic('chev','chev')}</button>`}).join('')}</div>`;
+}
+$('#filter').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;S.filter=b.dataset.f;renderReports()});
+$('#repList').addEventListener('click',e=>{const b=e.target.closest('[data-rep]');if(!b)return;const r=reportsAll().find(x=>x.id===b.dataset.rep);if(r)reportSheet(r)});
+function reportSheet(r){
+  const s=svc(r.item);
+  openSheet(`<div class="grab"></div>
+  <div class="dh"><span class="chip ${r.type}">${r.type==='issue'?'Issue':'Suggestion'}</span><span class="chip saved">Saved on this device</span><span class="rid" style="margin-left:auto">${esc(r.id)}</span></div>
+  <dl class="kv"><dt>Service</dt><dd>${esc(s?s.name:r.item)}</dd>${r.issue?`<dt>Issue</dt><dd>${esc(r.issue)}</dd>`:''}${r.time?`<dt>Happened</dt><dd>${esc(fmt(r.time))}</dd>`:''}<dt>Sent</dt><dd>${esc(fmt(r.ts))}</dd><dt>Contact</dt><dd>${esc(r.contact||'Not given')}</dd></dl>
+  <p class="body">${esc(r.text)}</p>
+  ${r.images.length?`<div class="imgs">${r.images.map((x,i)=>`<img src="${x}" alt="Attachment ${i+1}">`).join('')}</div>`:''}
+  ${r.videos.length?`<p class="sh-p">Videos: ${esc(r.videos.map(v=>v.name).join(', '))}</p>`:''}
+  ${r.logs?`<details><summary>Diagnostics (${r.logs.split('\n').length} lines)</summary><pre class="logpre">${esc(r.logs)}</pre></details>`:''}
+  <div class="btns"><button class="btn ghost" id="rDel">Delete</button><button class="btn" id="rCopy">Copy report</button></div>`,el=>{
+    $('#rCopy',el).onclick=async()=>{toast(await copyText(reportText(r))?'Report copied':'Copy was blocked. Select the text and copy it.')};
+    let armed=false;$('#rDel',el).onclick=function(){
+      if(!armed){armed=true;this.textContent='Tap again to delete';this.classList.remove('ghost');this.classList.add('danger');return}
+      store.set('gf.reports',reportsAll().filter(x=>x.id!==r.id));closeSheet();renderReports();updateBadge();toast('Report deleted');
+    };
+  });
+}
+
+/* ---------- send ---------- */
+const mkId=()=>'GF-'+Date.now().toString(36).toUpperCase().slice(-5)+Math.random().toString(36).toUpperCase().slice(2,4);
+$('#send').addEventListener('click',()=>{
+  const e=validate();showErrors(e);
+  if(Object.keys(e).length){
+    const first=$('.err:not(:empty)');if(first)first.scrollIntoView({block:'center',behavior:'smooth'});
+    const b=$('#send');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');return;
+  }
+  const issue=S.type==='issue';
+  const r={id:mkId(),ts:new Date().toISOString(),type:S.type,text:S.text.trim(),item:S.item,issue:issue?S.issue:null,time:issue?S.time:null,contact:S.contact.trim(),images:S.images.slice(),videos:S.videos.map(v=>({name:v.name,size:v.size})),logs:issue&&S.logsOn?S.logs:null};
+  const all=reportsAll();all.unshift(r);
+  let note='';
+  if(!store.set('gf.reports',all)){r.images=[];if(!store.set('gf.reports',all)){toast('This browser blocked saving. Copy the report text instead.');return}note='Images were left out because storage is full.'}
+  store.set('gf.contact',r.contact);
+  S.videos.forEach(v=>{try{URL.revokeObjectURL(v.url)}catch(_){}});
+  Object.assign(S,{text:'',item:null,issue:null,time:null,images:[],videos:[],logsOn:false,logs:null});store.del('gf.draft');showErrors({});renderForm();
+  openSheet(`<div class="grab"></div><div class="done"><div class="big">${ic('check')}</div><h3>Report saved</h3><p class="sub">${esc(r.id)}</p></div>
+  <p class="sh-p" style="text-align:center;margin-top:12px">${esc(note||'Find it under My reports. Copy it from there to share with the GAMURA team.')}</p>
+  <div class="btns"><button class="btn ghost" data-close>Done</button><button class="btn" id="dView" data-focus>View reports</button></div>`,el=>{$('#dView',el).onclick=()=>{closeSheet();go('reports')}});
+});
+
+/* ---------- first aid ---------- */
+$('#runCheck').addEventListener('click',async()=>{
+  const btn=$('#runCheck');btn.disabled=true;btn.textContent='Checking…';
+  const out=[],add=(s,t,d)=>out.push({s,t,d});
+  navigator.onLine?add('ok','Connection','You are online.'):add('warn','Connection','You are offline. Reports still save on this device.');
+  try{localStorage.setItem('gf.t','1');localStorage.removeItem('gf.t');add('ok','Saving','Reports can be saved in this browser.')}catch(_){add('warn','Saving','Storage is blocked here. Copy reports before you leave this page.')}
+  if(navigator.storage&&navigator.storage.estimate){try{const e=await navigator.storage.estimate(),free=(e.quota||0)-(e.usage||0);free>50*1048576?add('ok','Storage',`${Math.round(free/1048576)} MB available.`):add('warn','Storage','Under 50 MB available. Delete old reports or free up space.')}catch(_){add('info','Storage','Could not be read.')}}else add('info','Storage','This browser does not report free space.');
+  if(navigator.getBattery){try{const b=await navigator.getBattery(),l=Math.round(b.level*100);(l>=15||b.charging)?add('ok','Battery',`${l}%${b.charging?' and charging':''}.`):add('warn','Battery',`${l}%. Charge soon so reports are not interrupted.`)}catch(_){add('info','Battery','Could not be read.')}}else add('info','Battery','Not reported by this browser.');
+  $('#checkOut').innerHTML=`<div class="group">${out.map(o=>`<div class="chk-row ${o.s}">${ic(o.s==='ok'?'check':'info')}<span><b>${esc(o.t)}</b><small>${esc(o.d)}</small></span></div>`).join('')}</div>`;
+  btn.disabled=false;btn.textContent='Run quick check again';
+});
+$('#clrDraft').addEventListener('click',()=>{S.videos.forEach(v=>{try{URL.revokeObjectURL(v.url)}catch(_){}});Object.assign(S,{text:'',item:null,issue:null,time:null,images:[],videos:[],logsOn:false,logs:null});store.del('gf.draft');showErrors({});renderForm();toast('Draft cleared')});
+let armAll=false;
+$('#clrAll').addEventListener('click',function(){
+  const l=this.querySelector('.lbl');
+  if(!armAll){armAll=true;l.textContent='Tap again to delete every report';setTimeout(()=>{armAll=false;l.textContent='Delete all reports'},4000);return}
+  armAll=false;store.del('gf.reports');l.textContent='Delete all reports';updateBadge();toast('All reports deleted');
+});
+
+/* ---------- init ---------- */
+applyTheme();renderForm();renderServices();go('feedback');
+})();
+</script>
+
+</body></html>

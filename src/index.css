@@ -131,3 +131,82 @@
 
 .animate-fade-up { animation: fadeUp 0.5s ease both; }
 .animate-pulse-slow { animation: pulse-anim 1.6s infinite; }
+
+/* GAMURA Feedback Apple iOS-style scoped theme tokens */
+.gf-root {
+  --gf-bg: #f2f2f7;
+  --gf-surface: #ffffff;
+  --gf-fg: #1c1c1e;
+  --gf-muted: #6c6c70;
+  --gf-line: rgba(60, 60, 67, 0.2);
+  --gf-field: #e9e9ee;
+  --gf-glass: rgba(242, 242, 247, 0.84);
+  --gf-accent: #d97100;
+  --gf-accent-ink: #8a4a00;
+  --gf-accent-soft: rgba(217, 113, 0, 0.13);
+  --gf-on-accent: #ffffff;
+  --gf-danger: #d70015;
+  --gf-ok: #1e8e3e;
+  --gf-warn: #b26a00;
+  --gf-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.08);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  .gf-root[data-gf-theme="auto"] {
+    --gf-bg: #000000;
+    --gf-surface: #1c1c1e;
+    --gf-fg: #f5f5f7;
+    --gf-muted: #9a9aa1;
+    --gf-line: rgba(84, 84, 88, 0.65);
+    --gf-field: #2c2c2e;
+    --gf-glass: rgba(0, 0, 0, 0.76);
+    --gf-accent: #ff9f0a;
+    --gf-accent-ink: #ffb340;
+    --gf-accent-soft: rgba(255, 159, 10, 0.17);
+    --gf-on-accent: #1a0f00;
+    --gf-danger: #ff453a;
+    --gf-ok: #32d74b;
+    --gf-warn: #ffb340;
+    --gf-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    color-scheme: dark;
+  }
+}
+
+.gf-root[data-gf-theme="dark"] {
+  --gf-bg: #000000;
+  --gf-surface: #1c1c1e;
+  --gf-fg: #f5f5f7;
+  --gf-muted: #9a9aa1;
+  --gf-line: rgba(84, 84, 88, 0.65);
+  --gf-field: #2c2c2e;
+  --gf-glass: rgba(0, 0, 0, 0.76);
+  --gf-accent: #ff9f0a;
+  --gf-accent-ink: #ffb340;
+  --gf-accent-soft: rgba(255, 159, 10, 0.17);
+  --gf-on-accent: #1a0f00;
+  --gf-danger: #ff453a;
+  --gf-ok: #32d74b;
+  --gf-warn: #ffb340;
+  --gf-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+
+@keyframes gf-pop {
+  from { transform: scale(0.4); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes gf-shake {
+  20%, 60% { transform: translateX(-5px); }
+  40%, 80% { transform: translateX(5px); }
+}
+
+.animate-gf-pop {
+  animation: gf-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.animate-gf-shake {
+  animation: gf-shake 0.35s;
+}
+
