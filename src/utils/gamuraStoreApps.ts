@@ -60,9 +60,33 @@ export interface StoreAppItem {
   dl: string;
   size: string;
   isBuiltin?: boolean;
+  installedAt?: number;
+}
+
+export type UniverseAppCategory =
+  | "Tools"
+  | "Productivity"
+  | "Games"
+  | "Social"
+  | "Creative"
+  | "Lifestyle";
+
+export const UNIVERSE_CATEGORIES: UniverseAppCategory[] = [
+  "Tools",
+  "Productivity",
+  "Games",
+  "Social",
+  "Creative",
+  "Lifestyle",
+];
+
+export interface UniverseInstallMetaEntry {
+  installedAt: number;
+  category?: UniverseAppCategory;
 }
 
 export const UNIVERSE_APPS_KEY = "gamura_universe_apps_v1";
+export const UNIVERSE_INSTALL_META_KEY = "gamura_universe_install_meta_v1";
 export const MOBILE_APPS_KEY = "gamura_mobile_apps_v1";
 export const CUSTOM_STORE_APPS_KEY = "gs_custom";
 export const LEGACY_INSTALLED_KEY = "gs_inst";
@@ -931,18 +955,190 @@ export function writeStoreJson(key: string, val: unknown) {
   }
 }
 
+export function getDefaultUniverseCategory(
+  app: Pick<StoreAppItem, "cat" | "name" | "tag">,
+): UniverseAppCategory {
+  const catLower = (app.cat || "").trim().toLowerCase();
+
+  if (catLower === "games" || catLower === "game") return "Games";
+  if (
+    catLower === "social" ||
+    catLower === "communication" ||
+    catLower === "marketplace"
+  ) {
+    return "Social";
+  }
+  if (catLower === "creative" || catLower === "music & audio") {
+    return "Creative";
+  }
+  if (
+    catLower === "productivity" ||
+    catLower === "portfolio" ||
+    catLower === "finance" ||
+    catLower === "business"
+  ) {
+    return "Productivity";
+  }
+  if (catLower === "lifestyle" || catLower === "health & safety") {
+    return "Lifestyle";
+  }
+  if (
+    catLower === "utilities" ||
+    catLower === "developer tools" ||
+    catLower === "security & privacy" ||
+    catLower === "platform" ||
+    catLower === "ai"
+  ) {
+    return "Tools";
+  }
+
+  const combined = `${app.cat || ""} ${app.name || ""} ${app.tag || ""}`;
+  if (/\b(game|arcade|play|puzzle|reflex|galaxy)\b/i.test(combined)) {
+    return "Games";
+  }
+  if (/\b(social|chat|messeng|communit|friend|market)\b/i.test(combined)) {
+    return "Social";
+  }
+  if (
+    /\b(art|photo|camera|video|music|audio|design|cover|greeting)\b/i.test(
+      combined,
+    )
+  ) {
+    return "Creative";
+  }
+  if (
+    /\b(note|pdf|resume|portfolio|slide|ppt|trade|wallet|card|business|work)\b/i.test(
+      combined,
+    )
+  ) {
+    return "Productivity";
+  }
+  if (/\b(fresh|food|health|life|fitness|safety)\b/i.test(combined)) {
+    return "Lifestyle";
+  }
+  return "Tools";
+}
+
+export function getUniverseInstallMeta(): Record<
+  string,
+  UniverseInstallMetaEntry
+> {
+  return readStoreJson<Record<string, UniverseInstallMetaEntry>>(
+    UNIVERSE_INSTALL_META_KEY,
+    {},
+  );
+}
+
+export function getUniverseCategory(
+  app: StoreAppItem,
+  metaMap?: Record<string, UniverseInstallMetaEntry>,
+): UniverseAppCategory {
+  const map = metaMap ?? getUniverseInstallMeta();
+  const override = map[app.id]?.category;
+  if (override && UNIVERSE_CATEGORIES.includes(override)) {
+    return override;
+  }
+  return getDefaultUniverseCategory(app);
+}
+
+export function setUniverseAppCategoryOverride(
+  appId: string,
+  category: UniverseAppCategory | null,
+) {
+  const meta = getUniverseInstallMeta();
+  const prev = meta[appId] || { installedAt: Date.now() };
+  const nextEntry: UniverseInstallMetaEntry = {
+    installedAt: prev.installedAt || Date.now(),
+  };
+  if (category) {
+    nextEntry.category = category;
+  }
+  writeStoreJson(UNIVERSE_INSTALL_META_KEY, {
+    ...meta,
+    [appId]: nextEntry,
+  });
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(UNIVERSE_APPS_EVENT));
+  }
+}
+
+export function formatInstalledDate(ms?: number): string {
+  if (!ms || Number.isNaN(ms)) return "Installed recently";
+  const d = new Date(ms);
+  const now = new Date();
+  const startOfToday = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate(),
+  ).getTime();
+  const startOfItemDay = new Date(
+    d.getFullYear(),
+    d.getMonth(),
+    d.getDate(),
+  ).getTime();
+  const diffDays = Math.round((startOfToday - startOfItemDay) / 86400000);
+  if (diffDays <= 0) return "Installed today";
+  if (diffDays === 1) return "Installed yesterday";
+  return `Installed ${d.toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: d.getFullYear() !== now.getFullYear() ? "numeric" : undefined,
+  })}`;
+}
+
 export function getAllStoreApps(): StoreAppItem[] {
   const custom = readStoreJson<StoreAppItem[]>(CUSTOM_STORE_APPS_KEY, []);
   return [...BUILTIN_STORE_APPS, ...custom];
 }
 
 export function getUniverseInstalledApps(): StoreAppItem[] {
-  return readStoreJson<StoreAppItem[]>(UNIVERSE_APPS_KEY, []);
+  const rawApps = readStoreJson<StoreAppItem[]>(UNIVERSE_APPS_KEY, []);
+  if (rawApps.length === 0) return [];
+
+  const meta = getUniverseInstallMeta();
+  let metaDirty = false;
+  const baseNow = Date.now();
+
+  const hydrated = rawApps.map((app, idx) => {
+    const existingTs = meta[app.id]?.installedAt ?? app.installedAt;
+    if (typeof existingTs === "number" && Number.isFinite(existingTs)) {
+      if (!meta[app.id]) {
+        meta[app.id] = { installedAt: existingTs };
+        metaDirty = true;
+      }
+      return { ...app, installedAt: existingTs };
+    }
+    const fallbackTs = baseNow - idx * 60000;
+    meta[app.id] = {
+      ...(meta[app.id] || {}),
+      installedAt: fallbackTs,
+    };
+    metaDirty = true;
+    return { ...app, installedAt: fallbackTs };
+  });
+
+  if (metaDirty) {
+    writeStoreJson(UNIVERSE_INSTALL_META_KEY, meta);
+  }
+  return hydrated;
 }
 
 export function addAppToUniverse(app: StoreAppItem): StoreAppItem[] {
   const existing = getUniverseInstalledApps();
-  const next = [app, ...existing.filter((x) => x.id !== app.id)];
+  const now = Date.now();
+  const meta = getUniverseInstallMeta();
+  const prevMeta = meta[app.id];
+  const installedAt = prevMeta?.installedAt || app.installedAt || now;
+  writeStoreJson(UNIVERSE_INSTALL_META_KEY, {
+    ...meta,
+    [app.id]: {
+      ...(prevMeta || {}),
+      installedAt,
+    },
+  });
+
+  const stampedApp: StoreAppItem = { ...app, installedAt };
+  const next = [stampedApp, ...existing.filter((x) => x.id !== app.id)];
   writeStoreJson(UNIVERSE_APPS_KEY, next);
   window.dispatchEvent(new CustomEvent(UNIVERSE_APPS_EVENT));
   return next;

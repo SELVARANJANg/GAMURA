@@ -20,6 +20,8 @@ import {
   MOBILE_APPS_KEY,
   UNIVERSE_APPS_EVENT,
   UNIVERSE_APPS_KEY,
+  UNIVERSE_INSTALL_META_KEY,
+  getUniverseInstallMeta,
   readStoreJson,
   writeStoreJson,
   type StoreAppItem,
@@ -416,9 +418,29 @@ export function subscribeUserInstalledApps(
 
       // Apply authoritative merged/remote state locally so Universe Page & Launch Store update live
       const catalog = [...BUILTIN_STORE_APPS, ...nextCustomApps];
+      const installMeta = getUniverseInstallMeta();
+      let metaDirty = false;
+      const syncNow = Date.now();
       const hydratedUniverseApps = nextUniverseIds
-        .map((id) => catalog.find((a) => a.id === id))
+        .map((id, idx): StoreAppItem | undefined => {
+          const found = catalog.find((a) => a.id === id);
+          if (!found) return undefined;
+          const existingLocal = localUniverse.find((a) => a.id === id);
+          const installedAt =
+            installMeta[id]?.installedAt ??
+            existingLocal?.installedAt ??
+            syncNow - idx * 1000;
+          if (!installMeta[id]?.installedAt) {
+            installMeta[id] = { ...(installMeta[id] || {}), installedAt };
+            metaDirty = true;
+          }
+          return { ...found, installedAt };
+        })
         .filter((a): a is StoreAppItem => Boolean(a));
+
+      if (metaDirty) {
+        writeStoreJson(UNIVERSE_INSTALL_META_KEY, installMeta);
+      }
 
       writeStoreJson(CUSTOM_STORE_APPS_KEY, nextCustomApps);
       writeStoreJson(UNIVERSE_APPS_KEY, hydratedUniverseApps);
