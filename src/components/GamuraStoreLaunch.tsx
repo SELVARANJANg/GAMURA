@@ -773,6 +773,7 @@ export default function GamuraStoreLaunch({
       app.id === "gamura-operator" ||
       app.id === "gamura-virus" ||
       app.id === "gamura-keyboard" ||
+      app.id === "gamura-sense" ||
       app.id === "gamura-chat" ||
       isExternalDirectLaunch;
     const stats = getLiveStats(app);
@@ -788,7 +789,8 @@ export default function GamuraStoreLaunch({
         app.id === "gamura-greetings" ||
         app.id === "gamura-operator" ||
         app.id === "gamura-virus" ||
-        app.id === "gamura-keyboard"
+        app.id === "gamura-keyboard" ||
+        app.id === "gamura-sense"
       ) {
         window.location.assign(app.url);
       } else if (app.id !== "gamura-chat" && !isExternalDirectLaunch) {
@@ -1101,6 +1103,7 @@ export default function GamuraStoreLaunch({
       app.id === "gamura-operator" ||
       app.id === "gamura-virus" ||
       app.id === "gamura-keyboard" ||
+      app.id === "gamura-sense" ||
       app.id === "gamura-chat" ? (
       <a
         key={app.id}
@@ -1611,6 +1614,7 @@ export default function GamuraStoreLaunch({
                       app.id === "gamura-operator" ||
                       app.id === "gamura-virus" ||
                       app.id === "gamura-keyboard" ||
+                      app.id === "gamura-sense" ||
                       app.id === "gamura-chat" ? (
                       <a
                         key={app.id}
@@ -1739,6 +1743,7 @@ export default function GamuraStoreLaunch({
                   </div>
                   <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
                     {[
+                      "gamura-sense",
                       "gamura-chat",
                       "gamura-keyboard",
                       "gamura-virus",

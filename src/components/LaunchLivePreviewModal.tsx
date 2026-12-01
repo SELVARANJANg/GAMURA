@@ -27,6 +27,7 @@ interface LaunchLivePreviewModalProps {
 }
 
 const FEATURED_PREVIEW_IDS = [
+  "gamura-sense",
   "gamura-chat",
   "gamura-keyboard",
   "gamura-virus",

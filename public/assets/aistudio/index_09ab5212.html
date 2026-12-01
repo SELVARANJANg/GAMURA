@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GAMURA Sense</title>
+<meta name="description" content="Five instruments in your pocket. On-device. Zero storage. Zero API keys.">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sense">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body data-tab="sound">
+<div class="glow" aria-hidden="true"></div>
+
+<header class="top">
+  <div>
+    <p class="eyebrow">GAMURA SENSE</p>
+    <h1 id="title">Sound</h1>
+  </div>
+  <span class="chip"><i></i>On-device</span>
+</header>
+
+<main>
+  <div class="card gate" id="gate" hidden>
+    <p data-i18n="gateText">This tool needs motion &amp; orientation access.</p>
+    <button class="btn primary" id="gateBtn" data-i18n="enable">Enable motion sensors</button>
+  </div>
+
+  <!-- SOUND -->
+  <section class="view active" data-tab="sound">
+    <div class="card hero">
+      <div class="big"><span id="db">--</span><small>dB</small></div>
+      <div class="label" id="dbLabel">Tap Start</div>
+      <div class="meter"><i id="meterFill"></i></div>
+      <canvas id="spec" aria-label="Live spectrum"></canvas>
+    </div>
+    <div class="stats">
+      <div><b id="dbMin">--</b><span data-i18n="min">Min</span></div>
+      <div><b id="dbAvg">--</b><span data-i18n="avg">Avg</span></div>
+      <div><b id="dbMax">--</b><span data-i18n="max">Max</span></div>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="soundBtn" data-i18n="start">Start</button>
+      <button class="btn" id="soundReset" data-i18n="reset">Reset</button>
+      <button class="btn" data-share data-i18n="share">Share</button>
+    </div>
+    <p class="note" data-i18n="soundNote"></p>
+  </section>
+
+  <!-- LEVEL -->
+  <section class="view" data-tab="level">
+    <div class="card hero">
+      <div class="levelWrap">
+        <svg viewBox="-100 -100 200 200" role="img" aria-label="Bubble level">
+          <circle r="96" class="ring"/><circle r="64" class="ring"/><circle r="32" class="ring"/>
+          <line x1="-96" x2="96" class="ring"/><line y1="-96" y2="96" class="ring"/>
+          <circle r="10" class="target"/>
+          <circle id="lvBubble" r="16" cx="0" cy="0" class="bubble"/>
+        </svg>
+      </div>
+      <div class="big"><span id="lvAngle">--</span><small>°</small></div>
+      <div class="label" id="lvLabel">&nbsp;</div>
+    </div>
+    <div class="stats two">
+      <div><b id="lvX">--</b><span>X</span></div>
+      <div><b id="lvY">--</b><span>Y</span></div>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="lvCal" data-i18n="calibrate">Calibrate</button>
+      <button class="btn" id="lvReset" data-i18n="reset">Reset</button>
+      <button class="btn" data-share data-i18n="share">Share</button>
+    </div>
+    <p class="note" data-i18n="levelNote"></p>
+  </section>
+
+  <!-- COMPASS -->
+  <section class="view" data-tab="compass">
+    <div class="card hero">
+      <div class="dialWrap">
+        <svg viewBox="-100 -100 200 200" role="img" aria-label="Compass">
+          <g id="dial"></g>
+          <path d="M0 -102 L7 -90 L-7 -90 Z" class="pointer"/>
+        </svg>
+      </div>
+      <div class="big"><span id="cpDeg">--</span><small>°</small></div>
+      <div class="label" id="cpCard">&nbsp;</div>
+    </div>
+    <div class="row">
+      <button class="btn" data-share data-i18n="share">Share</button>
+    </div>
+    <p class="note" data-i18n="compassNote"></p>
+  </section>
+
+  <!-- MOTION -->
+  <section class="view" data-tab="motion">
+    <div class="card hero">
+      <div class="big"><span id="mgG">--</span><small>g</small></div>
+      <div class="label" id="mgLabel">&nbsp;</div>
+      <canvas id="mgCanvas" aria-label="Acceleration graph"></canvas>
+    </div>
+    <div class="stats two">
+      <div><b id="mgPeak">--</b><span data-i18n="peak">Peak</span></div>
+      <div><b id="mgShakes">0</b><span data-i18n="shakes">Shakes</span></div>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="mgReset" data-i18n="reset">Reset</button>
+      <button class="btn" data-share data-i18n="share">Share</button>
+    </div>
+    <p class="note" data-i18n="motionNote"></p>
+  </section>
+
+  <!-- DEVICE -->
+  <section class="view" data-tab="device">
+    <ul class="card list" id="devList"></ul>
+    <div class="row">
+      <button class="btn primary" id="pingBtn" data-i18n="ping">Test latency</button>
+      <button class="btn" id="installBtn" hidden data-i18n="install">Install app</button>
+    </div>
+    <p class="note" id="iosHint" hidden data-i18n="iosHint"></p>
+    <div class="card">
+      <label class="field"><span data-i18n="language">Language</span>
+        <select id="lang" aria-label="Language"></select>
+      </label>
+    </div>
+    <div class="card privacy">
+      <h2 data-i18n="privacy">Privacy</h2>
+      <p data-i18n="privacyText"></p>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar" role="tablist" aria-label="Instruments">
+  <button role="tab" data-tab="sound" aria-selected="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 10v4M8 6v12M12 3v18M16 8v8M20 11v2"/></svg>
+    <span data-i18n="sound">Sound</span>
+  </button>
+  <button role="tab" data-tab="level" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/></svg>
+    <span data-i18n="level">Level</span>
+  </button>
+  <button role="tab" data-tab="compass" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>
+    <span data-i18n="compass">Compass</span>
+  </button>
+  <button role="tab" data-tab="motion" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12 2.5-6h5"/></svg>
+    <span data-i18n="motion">Motion</span>
+  </button>
+  <button role="tab" data-tab="device" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
+    <span data-i18n="device">Device</span>
+  </button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

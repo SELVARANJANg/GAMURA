@@ -37,6 +37,7 @@ export type StoreIconKind =
   | "virus"
   | "keyboard"
   | "gchat"
+  | "sense"
   | "letter";
 
 export interface StoreAppItem {
@@ -123,6 +124,10 @@ export const GAMURA_CHAT_LOGO_URL =
   "/assets/aistudio/1795968442315_c901eb26.png";
 export const GAMURA_CHAT_LOGO_FALLBACK =
   "https://lh3.googleusercontent.com/d/1s7EhFf1ofsFOYIzTS-EekAwFGneR55CR=w512";
+export const GAMURA_SENSE_LOGO_URL =
+  "/assets/aistudio/icon-512_c2fc002f.png";
+export const GAMURA_SENSE_LOGO_FALLBACK =
+  "/assets/aistudio/icon-192_41a6cbcc.png";
 
 const driveLogo = (id: string) => ({
   logoUrl: `https://lh3.googleusercontent.com/d/${id}=w512`,
@@ -925,6 +930,28 @@ export const BUILTIN_STORE_APPS: StoreAppItem[] = [
     version: "1.0",
     age: "3+",
     chart: "No. 1 Chat",
+    dl: "Featured",
+    size: "Web · 1 MB",
+    isBuiltin: true,
+  },
+  {
+    id: "gamura-sense",
+    name: "GAMURA SENSE",
+    cat: "Utilities",
+    tag: "Apple-style pocket instrument lab: sound meter, level, compass, g-force & latency",
+    desc: "Measure your real world with five precision hardware instruments: real-time dB sound spectrum analyzer, calibrated bullseye bubble level, 360-degree rotating compass, 3-axis g-force & shake detector, and live device network/latency diagnostics in 6 languages.",
+    url: "/gamura-sense",
+    c1: "#14141F",
+    c2: "#FF375F",
+    iconKind: "sense",
+    logoUrl: GAMURA_SENSE_LOGO_URL,
+    logoFallbackUrl: GAMURA_SENSE_LOGO_FALLBACK,
+    logoBg: "#0d0d16",
+    logoFit: "cover",
+    rating: 4.9,
+    version: "1.0",
+    age: "3+",
+    chart: "No. 1 Sensors",
     dl: "Featured",
     size: "Web · 1 MB",
     isBuiltin: true,

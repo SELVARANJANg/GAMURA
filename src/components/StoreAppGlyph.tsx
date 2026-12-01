@@ -419,6 +419,42 @@ export default function StoreAppGlyph({
             />
           </svg>
         );
+      case "sense":
+        return (
+          <svg
+            width={iconPx}
+            height={iconPx}
+            viewBox="0 0 36 36"
+            fill="none"
+            className="text-white"
+          >
+            <circle
+              cx="18"
+              cy="18"
+              r="12"
+              stroke="currentColor"
+              strokeOpacity="0.45"
+              strokeWidth="1.6"
+            />
+            <circle
+              cx="18"
+              cy="18"
+              r="8"
+              stroke="currentColor"
+              strokeOpacity="0.72"
+              strokeWidth="1.8"
+            />
+            <circle
+              cx="18"
+              cy="18"
+              r="4.2"
+              stroke="currentColor"
+              strokeWidth="2"
+            />
+            <circle cx="18" cy="18" r="1.8" fill="currentColor" />
+            <circle cx="26.5" cy="9.5" r="2.6" fill="#ff375f" />
+          </svg>
+        );
       default:
         return (
           <span className="font-bold text-white leading-none">

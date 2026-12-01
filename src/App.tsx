@@ -231,6 +231,7 @@ import GamuraOperatorPage from "./components/GamuraOperatorPage";
 import GamuraVirusPage from "./components/GamuraVirusPage";
 import GamuraKeyboardPage from "./components/GamuraKeyboardPage";
 import GamuraFeedbackPage from "./components/GamuraFeedbackPage";
+import GamuraSensePage from "./components/GamuraSensePage";
 import {
   UNIVERSE_APPS_EVENT,
   UNIVERSE_APPS_KEY,
@@ -9094,6 +9095,7 @@ export default function App() {
   | "gamura-operator"
   | "gamura-virus"
   | "gamura-keyboard"
+  | "gamura-sense"
   | "feedback"
   | "privacy"
   | "terms"
@@ -9182,6 +9184,9 @@ export default function App() {
     "gkeyboard",
     "gamura-keyboard",
     "keyboard",
+    "gamura-sense",
+    "sense",
+    "gsense",
     "cgpic",
     "cg-pic",
     "claim",
@@ -9393,6 +9398,13 @@ export default function App() {
       lower === "keyboard"
     ) {
       return { page: "gamura-keyboard", claimed: null, shortSlug: null, prefillHandle: "" };
+    }
+    if (
+      lower === "gamura-sense" ||
+      lower === "sense" ||
+      lower === "gsense"
+    ) {
+      return { page: "gamura-sense", claimed: null, shortSlug: null, prefillHandle: "" };
     }
     if (lower === "claim") return { page: "claim", claimed: null, shortSlug: null, prefillHandle: handleParam };
     if (lower === "privacy") return { page: "privacy", claimed: null, shortSlug: null, prefillHandle: "" };
@@ -14146,6 +14158,21 @@ ${targetContext}`;
   if (currentPage === "gamura-keyboard") {
     return (
       <GamuraKeyboardPage
+        onBackHome={() => {
+          window.history.pushState({}, "", "/");
+          setCurrentPage("home");
+        }}
+        onBackStore={() => {
+          window.history.pushState({}, "", "/launch");
+          setCurrentPage("launch");
+        }}
+      />
+    );
+  }
+
+  if (currentPage === "gamura-sense") {
+    return (
+      <GamuraSensePage
         onBackHome={() => {
           window.history.pushState({}, "", "/");
           setCurrentPage("home");
