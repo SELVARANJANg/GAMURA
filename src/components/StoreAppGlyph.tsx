@@ -455,6 +455,54 @@ export default function StoreAppGlyph({
             <circle cx="26.5" cy="9.5" r="2.6" fill="#ff375f" />
           </svg>
         );
+      case "loom":
+        return (
+          <svg
+            width={iconPx}
+            height={iconPx}
+            viewBox="0 0 36 36"
+            fill="none"
+          >
+            <path
+              d="M6.5 11.5C12.5 11.5 13 24.5 18 24.5C23 24.5 23.5 11.5 29.5 11.5"
+              stroke="#C4B5FD"
+              strokeWidth="3.2"
+              strokeLinecap="round"
+            />
+            <path
+              d="M6.5 24.5C12.5 24.5 13 11.5 18 11.5C23 11.5 23.5 24.5 29.5 24.5"
+              stroke="#5EEAD4"
+              strokeWidth="2.9"
+              strokeLinecap="round"
+            />
+            <circle cx="18" cy="18" r="2.2" fill="#FFFFFF" />
+          </svg>
+        );
+      case "carom":
+        return (
+          <svg
+            width={iconPx}
+            height={iconPx}
+            viewBox="0 0 36 36"
+            fill="none"
+          >
+            <rect
+              x="5"
+              y="5"
+              width="26"
+              height="26"
+              rx="6"
+              stroke="currentColor"
+              strokeWidth="2.4"
+            />
+            <circle cx="9.5" cy="9.5" r="2.2" fill="currentColor" />
+            <circle cx="26.5" cy="9.5" r="2.2" fill="currentColor" />
+            <circle cx="9.5" cy="26.5" r="2.2" fill="currentColor" />
+            <circle cx="26.5" cy="26.5" r="2.2" fill="currentColor" />
+            <circle cx="18" cy="18" r="5" stroke="currentColor" strokeWidth="1.8" />
+            <circle cx="18" cy="18" r="2.2" fill="#EF4444" />
+          </svg>
+        );
       default:
         return (
           <span className="font-bold text-white leading-none">

@@ -3,9 +3,11 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  limit,
   onSnapshot,
   orderBy,
   query,
+  runTransaction,
   serverTimestamp,
   setDoc,
   updateDoc,
@@ -51,11 +53,83 @@ export interface CloudInstalledState {
 
 export interface CombinedRatingStats {
   average: number;
+  hasRatings: boolean;
   totalVotes: number;
   reviewCount: number;
   distribution: [number, number, number, number, number]; // [5★%, 4★%, 3★%, 2★%, 1★%]
   reviews: StoreReviewDoc[];
   userReview: StoreReviewDoc | null;
+}
+
+export function formatDownloadCount(count: number): string {
+  const safe = Math.max(0, Math.floor(Number(count) || 0));
+  if (safe === 0) return "0 installs";
+  if (safe === 1) return "1 install";
+  if (safe < 1000) return `${safe} installs`;
+  if (safe < 1000000) {
+    const k = safe / 1000;
+    return `${k >= 100 ? Math.round(k) : k.toFixed(1).replace(/\.0$/, "")}K installs`;
+  }
+  return `${(safe / 1000000).toFixed(1).replace(/\.0$/, "")}M installs`;
+}
+
+export function formatShortDownloads(count: number): string {
+  const safe = Math.max(0, Math.floor(Number(count) || 0));
+  if (safe < 1000) return String(safe);
+  if (safe < 1000000) {
+    const k = safe / 1000;
+    return `${k >= 100 ? Math.round(k) : k.toFixed(1).replace(/\.0$/, "")}K`;
+  }
+  return `${(safe / 1000000).toFixed(1).replace(/\.0$/, "")}M`;
+}
+
+export function subscribeStoreAppStats(
+  onData: (downloadsByAppId: Record<string, number>) => void,
+): () => void {
+  const path = "store_app_stats";
+  const q = query(collection(db, path), limit(200));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const counts: Record<string, number> = {};
+      snap.docs.forEach((d) => {
+        const data = d.data();
+        const key = String(data.appId || d.id);
+        const val = Math.max(0, Math.floor(Number(data.downloads) || 0));
+        counts[key] = val;
+      });
+      onData(counts);
+    },
+    (err) => {
+      handleFirestoreError(err, OperationType.LIST, path);
+    },
+  );
+}
+
+export async function recordAppDownloadToCloud(appId: string): Promise<void> {
+  const cleanAppId = sanitizeId(appId, 80);
+  const path = `store_app_stats/${cleanAppId}`;
+  const ref = doc(db, "store_app_stats", cleanAppId);
+  try {
+    await runTransaction(db, async (tx) => {
+      const snap = await tx.get(ref);
+      if (!snap.exists()) {
+        tx.set(ref, {
+          appId: cleanAppId,
+          downloads: 1,
+          updatedAt: serverTimestamp(),
+        });
+      } else {
+        const current = Math.max(0, Math.floor(Number(snap.data().downloads) || 0));
+        tx.update(ref, {
+          downloads: current + 1,
+          updatedAt: serverTimestamp(),
+        });
+      }
+    });
+  } catch (err) {
+    handleFirestoreError(err, OperationType.WRITE, path);
+  }
 }
 
 function sanitizeId(raw: string, maxLen = 80): string {
@@ -196,46 +270,40 @@ export function computeCombinedAppRatingStats(
     ? appReviews.find((r) => r.userId === currentUid) ?? null
     : null;
 
-  // Baseline seeded community distribution calibrated around app's baseline score
-  const baseWeight = app.isBuiltin ? 18 : 3;
-  const baseMean = app.rating || 4.8;
-  const baseTotalScore = baseMean * baseWeight;
-
   const cloudScoreSum = appReviews.reduce((acc, r) => acc + r.rating, 0);
-  const localOnlyScore = !userReview && localUserStarFallback > 0 ? localUserStarFallback : 0;
-  const localOnlyCount = !userReview && localUserStarFallback > 0 ? 1 : 0;
+  const hasLocalOnly = !userReview && localUserStarFallback >= 1 && localUserStarFallback <= 5;
+  const localOnlyScore = hasLocalOnly ? localUserStarFallback : 0;
+  const localOnlyCount = hasLocalOnly ? 1 : 0;
 
-  const totalVotes = baseWeight + appReviews.length + localOnlyCount;
-  const average = Number(
-    ((baseTotalScore + cloudScoreSum + localOnlyScore) / totalVotes).toFixed(1),
-  );
+  const totalVotes = appReviews.length + localOnlyCount;
+  const average =
+    totalVotes > 0
+      ? Number(((cloudScoreSum + localOnlyScore) / totalVotes).toFixed(1))
+      : 0;
 
-  // Star histogram (counts for 5, 4, 3, 2, 1 stars)
-  const counts = [
-    Math.round(baseWeight * (baseMean >= 4.85 ? 0.78 : 0.68)),
-    Math.round(baseWeight * 0.2),
-    Math.round(baseWeight * 0.08),
-    Math.round(baseWeight * 0.03),
-    Math.max(0, Math.round(baseWeight * 0.01)),
-  ];
+  const counts = [0, 0, 0, 0, 0]; // [5★, 4★, 3★, 2★, 1★]
   appReviews.forEach((r) => {
     const idx = 5 - r.rating;
     if (idx >= 0 && idx < 5) counts[idx] += 1;
   });
-  if (localOnlyCount === 1 && localUserStarFallback >= 1 && localUserStarFallback <= 5) {
+  if (hasLocalOnly) {
     counts[5 - localUserStarFallback] += 1;
   }
-  const sumCounts = counts.reduce((a, b) => a + b, 0) || 1;
-  const distribution: [number, number, number, number, number] = [
-    Math.round((counts[0] / sumCounts) * 100),
-    Math.round((counts[1] / sumCounts) * 100),
-    Math.round((counts[2] / sumCounts) * 100),
-    Math.round((counts[3] / sumCounts) * 100),
-    Math.round((counts[4] / sumCounts) * 100),
-  ];
+
+  const distribution: [number, number, number, number, number] =
+    totalVotes > 0
+      ? [
+          Math.round((counts[0] / totalVotes) * 100),
+          Math.round((counts[1] / totalVotes) * 100),
+          Math.round((counts[2] / totalVotes) * 100),
+          Math.round((counts[3] / totalVotes) * 100),
+          Math.round((counts[4] / totalVotes) * 100),
+        ]
+      : [0, 0, 0, 0, 0];
 
   return {
     average,
+    hasRatings: totalVotes > 0,
     totalVotes,
     reviewCount: appReviews.filter((r) => r.comment.trim().length > 0).length,
     distribution,
@@ -254,7 +322,7 @@ function compactCustomAppForCloud(app: StoreAppItem): Record<string, string | nu
     url: String(app.url || "").slice(0, 260),
     c1: String(app.c1 || "#34d399").slice(0, 24),
     c2: String(app.c2 || "#059669").slice(0, 24),
-    rating: Number(app.rating || 4.8),
+    rating: Number(app.rating || 0),
   };
 }
 
@@ -270,10 +338,9 @@ function hydrateCustomApp(raw: Record<string, unknown>): StoreAppItem | null {
     c1: String(raw.c1 || "#34d399"),
     c2: String(raw.c2 || "#059669"),
     iconKind: "letter",
-    rating: Number(raw.rating) || 4.8,
+    rating: 0,
     age: "3+",
-    chart: "Synced",
-    dl: "Cloud",
+    dl: "0",
     size: "Web · 1 MB",
   };
 }

@@ -210,3 +210,19 @@
   animation: gf-shake 0.35s;
 }
 
+@keyframes loom-flow {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+
+.loom-flow {
+  stroke-dasharray: 8 8;
+  animation: loom-flow 0.7s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loom-flow {
+    animation: none;
+  }
+}

@@ -259,6 +259,17 @@
         "updatedAt": { "type": "object" }
       },
       "required": ["uid", "status", "version", "platform", "updatedAt"]
+    },
+    "StoreAppStats": {
+      "title": "StoreAppStats",
+      "description": "Real-time download and install counter for a Gamura Launch Store application",
+      "type": "object",
+      "properties": {
+        "appId": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "downloads": { "type": "number" },
+        "updatedAt": { "type": "object" }
+      },
+      "required": ["appId", "downloads", "updatedAt"]
     }
   },
   "firestore": {
@@ -341,6 +352,10 @@
     "/user_licenses/{userId}": {
       "schema": { "$ref": "#/entities/UserLicense" },
       "description": "Private user software license and legal consent status keyed by Gamura ID UID"
+    },
+    "/store_app_stats/{appId}": {
+      "schema": { "$ref": "#/entities/StoreAppStats" },
+      "description": "Public real-time download/install counts for Gamura Launch Store applications"
     }
   }
 }

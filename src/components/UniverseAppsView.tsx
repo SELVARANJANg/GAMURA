@@ -344,8 +344,12 @@ export default function UniverseAppsView({
         return a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
       }
       if (sortField === "rating") {
-        const avgA = statsByAppId.get(a.id)?.average ?? a.rating ?? 4.8;
-        const avgB = statsByAppId.get(b.id)?.average ?? b.rating ?? 4.8;
+        const avgA = statsByAppId.get(a.id)?.hasRatings
+          ? (statsByAppId.get(a.id)?.average ?? 0)
+          : 0;
+        const avgB = statsByAppId.get(b.id)?.hasRatings
+          ? (statsByAppId.get(b.id)?.average ?? 0)
+          : 0;
         const diff = (avgA - avgB) * factor;
         if (diff !== 0) return diff;
         return a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
@@ -736,8 +740,12 @@ export default function UniverseAppsView({
             const userRating =
               stats.userReview?.rating || localRatingsMap[app.id] || 0;
             const activeStarDisplay =
-              userRating > 0 ? userRating : Math.round(stats.average);
-            const isPopular = stats.average >= 4.8;
+              userRating > 0
+                ? userRating
+                : stats.hasRatings
+                  ? Math.round(stats.average)
+                  : 0;
+            const isPopular = stats.totalVotes > 0 && stats.average >= 4.5;
             const versionLabel = getAppVersion(app);
             const universeCat = appCategoriesById.get(app.id) || "Tools";
             const installedLabel = formatInstalledDate(
@@ -798,7 +806,9 @@ export default function UniverseAppsView({
                           </div>
                         </div>
                         <span className="text-[11px] font-semibold text-[#1D1D1F] tabular-nums shrink-0">
-                          ★ {stats.average.toFixed(1)}
+                          {stats.hasRatings
+                            ? `★ ${stats.average.toFixed(1)}`
+                            : "No ratings"}
                         </span>
                       </div>
 

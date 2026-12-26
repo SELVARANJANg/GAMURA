@@ -64,7 +64,11 @@ import {
   type StoreReviewDoc,
   computeCombinedAppRatingStats,
   deleteAppReviewFromCloud,
+  formatDownloadCount,
+  formatShortDownloads,
+  recordAppDownloadToCloud,
   saveAppReviewToCloud,
+  subscribeStoreAppStats,
   subscribeStoreReviews,
   subscribeUserInstalledApps,
   syncInstalledAppsToCloud,
@@ -138,8 +142,9 @@ export default function GamuraStoreLaunch({
   const [cloudState, setCloudState] = useState<CloudInstalledState | null>(null);
   const [isSyncingCloud, setIsSyncingCloud] = useState(false);
 
-  // Real-time Community Reviews & Star Ratings State
+  // Real-time Community Reviews, Star Ratings & Download Counters State
   const [storeReviews, setStoreReviews] = useState<StoreReviewDoc[]>([]);
+  const [downloadsByAppId, setDownloadsByAppId] = useState<Record<string, number>>({});
   const [localRatingsMap, setLocalRatingsMap] = useState<Record<string, number>>(
     () => readStoreJson<Record<string, number>>(APP_RATINGS_KEY, {}),
   );
@@ -150,10 +155,10 @@ export default function GamuraStoreLaunch({
 
   // Quality Filtering & Sorting State
   const [minRatingFilter, setMinRatingFilter] = useState<
-    "all" | "4.9" | "4.5" | "reviewed"
+    "all" | "rated" | "4.0" | "reviewed"
   >("all");
   const [sortOrder, setSortOrder] = useState<
-    "recommended" | "rating" | "reviews"
+    "recommended" | "installs" | "rating" | "reviews"
   >("recommended");
 
   // Live Preview Simulator Modal State
@@ -225,6 +230,14 @@ export default function GamuraStoreLaunch({
     return () => unsubReviews();
   }, []);
 
+  // Real-time Firestore listener for Launch Store download / install counts
+  useEffect(() => {
+    const unsubDownloads = subscribeStoreAppStats((counts) => {
+      setDownloadsByAppId(counts);
+    });
+    return () => unsubDownloads();
+  }, []);
+
   // Keep synced with storage changes across tabs (e.g. uninstall or rate from Universe tab)
   useEffect(() => {
     const syncState = () => {
@@ -276,6 +289,8 @@ export default function GamuraStoreLaunch({
       localRatingsMap[app.id] || 0,
     );
 
+  const getAppDownloads = (appId: string) => downloadsByAppId[appId] ?? 0;
+
   // Sync draft rating & review input whenever user opens an app detail sheet
   useEffect(() => {
     if (!selectedApp) return;
@@ -302,21 +317,31 @@ export default function GamuraStoreLaunch({
   const applyQualityFilterAndSort = (list: StoreAppItem[]) => {
     const filtered = list.filter((a) => {
       const stats = getLiveStats(a);
-      if (minRatingFilter === "4.9") return stats.average >= 4.9;
-      if (minRatingFilter === "4.5") return stats.average >= 4.5;
+      if (minRatingFilter === "rated") return stats.hasRatings;
+      if (minRatingFilter === "4.0") return stats.hasRatings && stats.average >= 4.0;
       if (minRatingFilter === "reviewed") return stats.reviewCount > 0;
       return true;
     });
+    if (sortOrder === "installs") {
+      return [...filtered].sort(
+        (a, b) =>
+          getAppDownloads(b.id) - getAppDownloads(a.id) ||
+          getLiveStats(b).average - getLiveStats(a).average,
+      );
+    }
     if (sortOrder === "rating") {
       return [...filtered].sort(
-        (a, b) => getLiveStats(b).average - getLiveStats(a).average,
+        (a, b) =>
+          (getLiveStats(b).hasRatings ? getLiveStats(b).average : -1) -
+            (getLiveStats(a).hasRatings ? getLiveStats(a).average : -1) ||
+          getLiveStats(b).totalVotes - getLiveStats(a).totalVotes,
       );
     }
     if (sortOrder === "reviews") {
       return [...filtered].sort(
         (a, b) =>
           getLiveStats(b).reviewCount - getLiveStats(a).reviewCount ||
-          getLiveStats(b).average - getLiveStats(a).average,
+          getLiveStats(b).totalVotes - getLiveStats(a).totalVotes,
       );
     }
     return filtered;
@@ -331,7 +356,7 @@ export default function GamuraStoreLaunch({
       : allApps;
     return applyQualityFilterAndSort(searched);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allApps, queryText, minRatingFilter, sortOrder, ratingStatsByAppId]);
+  }, [allApps, queryText, minRatingFilter, sortOrder, ratingStatsByAppId, downloadsByAppId]);
 
   const categories = useMemo(
     () => Array.from(new Set(allApps.map((a) => a.cat))),
@@ -493,6 +518,7 @@ export default function GamuraStoreLaunch({
         }
 
         void pushInstalledAppsToCloud(nextUniverse, nextMobile, customApps);
+        void recordAppDownloadToCloud(app.id);
 
         // Sync legacy installed key for full compatibility
         const legacy = readStoreJson<string[]>(LEGACY_INSTALLED_KEY, []);
@@ -728,10 +754,9 @@ export default function GamuraStoreLaunch({
       c1: fC1,
       c2: fC2,
       iconKind: "letter",
-      rating: 4.8,
+      rating: 0,
       age: "3+",
-      chart: "New",
-      dl: "New",
+      dl: "0",
       size: "Web · 1 MB",
     };
 
@@ -774,9 +799,12 @@ export default function GamuraStoreLaunch({
       app.id === "gamura-virus" ||
       app.id === "gamura-keyboard" ||
       app.id === "gamura-sense" ||
+      app.id === "gamura-loom" ||
       app.id === "gamura-chat" ||
+      app.id === "gamura-carom" ||
       isExternalDirectLaunch;
     const stats = getLiveStats(app);
+    const downloads = getAppDownloads(app.id);
     const currentUserStars =
       stats.userReview?.rating || localRatingsMap[app.id] || 0;
     const hoveredStars = cardHoverStars[app.id] || 0;
@@ -790,10 +818,15 @@ export default function GamuraStoreLaunch({
         app.id === "gamura-operator" ||
         app.id === "gamura-virus" ||
         app.id === "gamura-keyboard" ||
-        app.id === "gamura-sense"
+        app.id === "gamura-sense" ||
+        app.id === "gamura-loom"
       ) {
         window.location.assign(app.url);
-      } else if (app.id !== "gamura-chat" && !isExternalDirectLaunch) {
+      } else if (
+        app.id !== "gamura-chat" &&
+        app.id !== "gamura-carom" &&
+        !isExternalDirectLaunch
+      ) {
         setSelectedApp(app);
       }
     };
@@ -813,16 +846,18 @@ export default function GamuraStoreLaunch({
           <div className="text-xs sm:text-[13px] text-[#6E6E73] truncate">
             {app.tag}
           </div>
-          <div className="text-[11px] text-[#6E6E73] mt-0.5 tabular-nums flex items-center gap-1.5">
+          <div className="text-[11px] text-[#6E6E73] mt-0.5 tabular-nums flex items-center gap-1.5 flex-wrap">
             <span>{app.cat}</span>
             <span aria-hidden="true">·</span>
-            <span className="font-semibold text-[#1D1D1F]">
-              {stats.average.toFixed(1)} ★
+            <span className={stats.hasRatings ? "font-semibold text-[#1D1D1F]" : "text-[#6E6E73]"}>
+              {stats.hasRatings ? `${stats.average.toFixed(1)} ★` : "No ratings"}
             </span>
+            <span aria-hidden="true">·</span>
+            <span>{formatDownloadCount(downloads)}</span>
             {stats.reviewCount > 0 && (
               <>
                 <span aria-hidden="true">·</span>
-                <span>{stats.reviewCount} reviews</span>
+                <span>{stats.reviewCount} {stats.reviewCount === 1 ? "review" : "reviews"}</span>
               </>
             )}
             {isInUniverse(app.id) && (
@@ -975,14 +1010,16 @@ export default function GamuraStoreLaunch({
               )}
             </div>
             <span className="text-[11px] text-[#6E6E73] tabular-nums">
-              {stats.average.toFixed(1)} avg · {stats.totalVotes} ratings
+              {stats.hasRatings
+                ? `${stats.average.toFixed(1)} avg · ${stats.totalVotes} ${stats.totalVotes === 1 ? "rating" : "ratings"}`
+                : "No ratings yet"}
             </span>
           </div>
         </div>
       );
     }
 
-    if (app.id === "gamura-chat") {
+    if (app.id === "gamura-chat" || app.id === "gamura-carom") {
       return (
         <div
           key={app.id}
@@ -1023,6 +1060,7 @@ export default function GamuraStoreLaunch({
 
   const renderAppTile = (app: StoreAppItem) => {
     const stats = getLiveStats(app);
+    const downloads = getAppDownloads(app.id);
     if (app.id === "gamura-redesign") {
       const currentUserStars =
         stats.userReview?.rating || localRatingsMap[app.id] || 0;
@@ -1051,7 +1089,7 @@ export default function GamuraStoreLaunch({
                 {app.name}
               </div>
               <div className="text-[11px] text-[#6E6E73] tabular-nums">
-                {stats.average.toFixed(1)} ★ · {app.dl}
+                {stats.hasRatings ? `${stats.average.toFixed(1)} ★` : "New"} · {formatDownloadCount(downloads)}
               </div>
             </div>
           </a>
@@ -1104,7 +1142,9 @@ export default function GamuraStoreLaunch({
       app.id === "gamura-virus" ||
       app.id === "gamura-keyboard" ||
       app.id === "gamura-sense" ||
-      app.id === "gamura-chat" ? (
+      app.id === "gamura-loom" ||
+      app.id === "gamura-chat" ||
+      app.id === "gamura-carom" ? (
       <a
         key={app.id}
         href={app.url}
@@ -1124,7 +1164,7 @@ export default function GamuraStoreLaunch({
             {app.name}
           </div>
           <div className="text-[11px] text-[#6E6E73] tabular-nums">
-            {stats.average.toFixed(1)} ★ · {app.dl}
+            {stats.hasRatings ? `${stats.average.toFixed(1)} ★` : "New"} · {formatDownloadCount(downloads)}
           </div>
         </div>
       </a>
@@ -1147,7 +1187,7 @@ export default function GamuraStoreLaunch({
             {app.name}
           </div>
           <div className="text-[11px] text-[#6E6E73] tabular-nums">
-            {stats.average.toFixed(1)} ★ · {app.dl}
+            {stats.hasRatings ? `${stats.average.toFixed(1)} ★` : "New"} · {formatDownloadCount(downloads)}
           </div>
         </div>
       </button>
@@ -1289,24 +1329,10 @@ export default function GamuraStoreLaunch({
                 Gamura Launch Store
               </h1>
               <p className="text-xs sm:text-sm text-[#6E6E73]">
-                Try live device previews, read verified reviews, sync installed
-                apps via Gamura ID Cloud Sync, or share via scannable QR code.
+                Real-time ratings, reviews, and installs across the Gamura ecosystem—or share any app via scannable QR code.
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5">
-              <button
-                type="button"
-                onClick={() => {
-                  const defaultApp =
-                    allApps.find((a) => a.id === "gamura-ppt-cred") ||
-                    allApps[0];
-                  if (defaultApp) setLivePreviewApp(defaultApp);
-                }}
-                className="min-h-[38px] px-4 py-2 rounded-full bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <Eye size={14} />
-                <span>Try Live Simulator</span>
-              </button>
               <button
                 type="button"
                 onClick={openQrForStore}
@@ -1315,25 +1341,6 @@ export default function GamuraStoreLaunch({
                 <QrCode size={14} />
                 <span>Generate QR Code</span>
               </button>
-              {authUser ? (
-                <button
-                  type="button"
-                  onClick={() => setPage("lib")}
-                  className="min-h-[38px] px-4 py-2 rounded-full bg-[#F5F5F7] hover:bg-zinc-200/80 text-[#1D1D1F] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  <Cloud size={14} className="text-[#059669]" />
-                  <span>Cloud Sync: {gamuraHandle || "Connected"}</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleStoreGoogleSignIn}
-                  className="min-h-[38px] px-4 py-2 rounded-full bg-[#F5F5F7] hover:bg-zinc-200/80 text-[#1D1D1F] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  <CloudOff size={14} className="text-[#6E6E73]" />
-                  <span>Sign in for Cloud Sync</span>
-                </button>
-              )}
             </div>
           </div>
         )}
@@ -1599,9 +1606,11 @@ export default function GamuraStoreLaunch({
                               })}
                             </div>
                             <span className="text-[11px] font-semibold text-white/90 tabular-nums whitespace-nowrap">
-                              {currentUserStars > 0
-                                ? `Rated ${currentUserStars}/5 · ${stats.average.toFixed(1)}★`
-                                : `Rate · ${stats.average.toFixed(1)}★`}
+                              {stats.hasRatings
+                                ? currentUserStars > 0
+                                  ? `Rated ${currentUserStars}/5 · ${stats.average.toFixed(1)}★`
+                                  : `Rate · ${stats.average.toFixed(1)}★`
+                                : "Be first to rate"}
                             </span>
                           </div>
                         </div>
@@ -1615,7 +1624,9 @@ export default function GamuraStoreLaunch({
                       app.id === "gamura-virus" ||
                       app.id === "gamura-keyboard" ||
                       app.id === "gamura-sense" ||
-                      app.id === "gamura-chat" ? (
+                      app.id === "gamura-loom" ||
+                      app.id === "gamura-chat" ||
+                      app.id === "gamura-carom" ? (
                       <a
                         key={app.id}
                         href={app.url}
@@ -1743,6 +1754,8 @@ export default function GamuraStoreLaunch({
                   </div>
                   <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
                     {[
+                      "gamura-carom",
+                      "gamura-loom",
                       "gamura-sense",
                       "gamura-chat",
                       "gamura-keyboard",
@@ -1805,8 +1818,8 @@ export default function GamuraStoreLaunch({
                         {(
                           [
                             { id: "all", label: "All" },
-                            { id: "4.9", label: "4.9★+" },
-                            { id: "4.5", label: "4.5★+" },
+                            { id: "rated", label: "Rated" },
+                            { id: "4.0", label: "4.0★+" },
                             { id: "reviewed", label: "Reviewed" },
                           ] as const
                         ).map((q) => (
@@ -1832,12 +1845,13 @@ export default function GamuraStoreLaunch({
                           value={sortOrder}
                           onChange={(e) =>
                             setSortOrder(
-                              e.target.value as "recommended" | "rating" | "reviews",
+                              e.target.value as "recommended" | "installs" | "rating" | "reviews",
                             )
                           }
                           className="bg-transparent outline-none cursor-pointer pr-1"
                         >
                           <option value="recommended">Recommended</option>
+                          <option value="installs">Most Installed</option>
                           <option value="rating">Highest Rated</option>
                           <option value="reviews">Most Reviewed</option>
                         </select>
@@ -1867,7 +1881,7 @@ export default function GamuraStoreLaunch({
                     Games on Gamura Launch
                   </h2>
                   <p className="text-xs text-[#6E6E73]">
-                    Featured arcade &amp; action web games including GAINOSOR and GIGOR.
+                    Featured arcade &amp; action web games including GAMURA Carom Board, GAINOSOR, and GIGOR.
                   </p>
                 </div>
                 <div className="divide-y divide-zinc-100">
@@ -1880,14 +1894,21 @@ export default function GamuraStoreLaunch({
 
             {tab === "top" && (
               <div className="bg-white border border-zinc-200/80 rounded-3xl p-5 sm:p-6 shadow-xs space-y-2">
-                <h2 className="text-lg font-bold tracking-tight text-[#1D1D1F] px-2 pb-1">
-                  Top rated &amp; reviewed apps
-                </h2>
+                <div className="px-2 pb-1">
+                  <h2 className="text-lg font-bold tracking-tight text-[#1D1D1F]">
+                    Top installed &amp; rated apps
+                  </h2>
+                  <p className="text-xs text-[#6E6E73] mt-0.5">
+                    Updated live from real community installs, star ratings, and reviews.
+                  </p>
+                </div>
                 <div className="divide-y divide-zinc-100">
                   {[...allApps]
                     .sort(
                       (a, b) =>
-                        getLiveStats(b).average - getLiveStats(a).average ||
+                        getAppDownloads(b.id) - getAppDownloads(a.id) ||
+                        (getLiveStats(b).hasRatings ? getLiveStats(b).average : -1) -
+                          (getLiveStats(a).hasRatings ? getLiveStats(a).average : -1) ||
                         getLiveStats(b).reviewCount - getLiveStats(a).reviewCount,
                     )
                     .map((app, i) => renderAppRow(app, i + 1))}
@@ -2448,40 +2469,43 @@ export default function GamuraStoreLaunch({
                 </div>
               </div>
 
-              {/* 3-Column Metrics Strip Matching Apple App Store Screenshot */}
+              {/* Real-Time 3-Column Metrics Strip */}
               {(() => {
                 const activeStats = getLiveStats(selectedApp);
+                const liveInstalls = getAppDownloads(selectedApp.id);
                 return (
                   <div className="grid grid-cols-3 divide-x divide-zinc-200/80 py-3.5 border-y border-zinc-200/70 text-center">
                     <div className="px-2">
                       <div className="text-[10px] font-bold uppercase tracking-wider text-[#6E6E73]">
-                        Rating ({activeStats.totalVotes})
+                        Ratings ({activeStats.totalVotes})
                       </div>
                       <div className="text-xl font-bold text-[#1D1D1F] tabular-nums mt-0.5">
-                        {activeStats.average.toFixed(1)}
+                        {activeStats.hasRatings ? activeStats.average.toFixed(1) : "—"}
                       </div>
                       <div className="text-[10px] text-[#059669] tracking-tight">
-                        {"★".repeat(Math.round(activeStats.average))}
+                        {activeStats.hasRatings
+                          ? "★".repeat(Math.round(activeStats.average))
+                          : "No ratings yet"}
                       </div>
                     </div>
                     <div className="px-2">
                       <div className="text-[10px] font-bold uppercase tracking-wider text-[#6E6E73]">
-                        Age
+                        Installs
                       </div>
                       <div className="text-xl font-bold text-[#1D1D1F] tabular-nums mt-0.5">
-                        {selectedApp.age || "3+"}
+                        {formatShortDownloads(liveInstalls)}
                       </div>
-                      <div className="text-[11px] text-[#6E6E73]">Years Old</div>
+                      <div className="text-[11px] text-[#6E6E73]">Live total</div>
                     </div>
                     <div className="px-2">
                       <div className="text-[10px] font-bold uppercase tracking-wider text-[#6E6E73]">
-                        Chart
+                        Category
                       </div>
-                      <div className="text-xl font-bold text-[#1D1D1F] mt-0.5">
-                        {selectedApp.chart || "Top"}
+                      <div className="text-base font-bold text-[#1D1D1F] mt-1 truncate">
+                        {selectedApp.cat}
                       </div>
                       <div className="text-[11px] text-[#6E6E73] truncate">
-                        {selectedApp.cat}
+                        Age {selectedApp.age || "3+"}
                       </div>
                     </div>
                   </div>
@@ -2523,6 +2547,7 @@ export default function GamuraStoreLaunch({
                           customApps,
                         );
                         downloadStandaloneAppPackage(selectedApp);
+                        void recordAppDownloadToCloud(selectedApp.id);
                         showToast(`Downloaded ${selectedApp.name} for mobile ✓`);
                       }}
                       className="px-3.5 py-2 rounded-xl bg-white hover:bg-zinc-100 border border-zinc-200 text-xs font-semibold text-[#1D1D1F] cursor-pointer inline-flex items-center gap-1.5"
@@ -2608,9 +2633,9 @@ export default function GamuraStoreLaunch({
                     </div>
 
                     <div className="flex items-center gap-5">
-                      <div className="text-center shrink-0">
+                      <div className="text-center shrink-0 min-w-[68px]">
                         <div className="text-4xl font-light text-[#1D1D1F] tabular-nums">
-                          {stats.average.toFixed(1)}
+                          {stats.hasRatings ? stats.average.toFixed(1) : "—"}
                         </div>
                         <div className="flex items-center justify-center gap-0.5 text-[#059669] mt-1">
                           {[1, 2, 3, 4, 5].map((n) => (
@@ -2618,7 +2643,7 @@ export default function GamuraStoreLaunch({
                               key={n}
                               size={12}
                               fill={
-                                n <= Math.round(stats.average)
+                                stats.hasRatings && n <= Math.round(stats.average)
                                   ? "currentColor"
                                   : "none"
                               }
@@ -2626,22 +2651,28 @@ export default function GamuraStoreLaunch({
                           ))}
                         </div>
                       </div>
-                      <div className="flex-1 space-y-1.5">
-                        {stats.distribution.map((pct, i) => (
-                          <div
-                            key={5 - i}
-                            className="flex items-center gap-2 text-[11px] text-[#6E6E73]"
-                          >
-                            <span className="w-2.5 tabular-nums">{5 - i}</span>
-                            <div className="flex-1 h-2 bg-[#F5F5F7] rounded-full overflow-hidden">
-                              <div
-                                style={{ width: `${pct}%` }}
-                                className="h-full bg-[#059669] rounded-full transition-all duration-300"
-                              />
+                      {stats.hasRatings ? (
+                        <div className="flex-1 space-y-1.5">
+                          {stats.distribution.map((pct, i) => (
+                            <div
+                              key={5 - i}
+                              className="flex items-center gap-2 text-[11px] text-[#6E6E73]"
+                            >
+                              <span className="w-2.5 tabular-nums">{5 - i}</span>
+                              <div className="flex-1 h-2 bg-[#F5F5F7] rounded-full overflow-hidden">
+                                <div
+                                  style={{ width: `${pct}%` }}
+                                  className="h-full bg-[#059669] rounded-full transition-all duration-300"
+                                />
+                              </div>
                             </div>
-                          </div>
-                        ))}
-                      </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="flex-1 text-xs text-[#6E6E73] leading-relaxed">
+                          No ratings submitted yet. Be the first to rate and review {selectedApp.name}.
+                        </div>
+                      )}
                     </div>
 
                     {/* Interactive Write / Edit Review Card */}

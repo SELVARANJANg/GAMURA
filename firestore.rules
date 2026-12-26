@@ -348,6 +348,31 @@ service cloud.firestore {
         && (existing().userId == request.auth.uid || isAdmin());
     }
 
+    // Gamura Launch Store: Real-Time Download / Install Counters (Public read, strict +1 atomic increment)
+    function isValidStoreAppStats(data, appId) {
+      return data.keys().hasAll(['appId', 'downloads', 'updatedAt'])
+        && data.keys().hasOnly(['appId', 'downloads', 'updatedAt'])
+        && isValidId(data.appId) && data.appId == appId && data.appId.size() <= 80
+        && (data.downloads is int || data.downloads is number) && data.downloads >= 0 && data.downloads <= 100000000
+        && (data.updatedAt is timestamp);
+    }
+
+    match /store_app_stats/{appId} {
+      allow get: if isValidId(appId);
+      allow list: if resource.data.downloads >= 0;
+      allow create: if isValidId(appId)
+        && isValidStoreAppStats(incoming(), appId)
+        && incoming().downloads == 1
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(appId)
+        && isValidStoreAppStats(incoming(), appId)
+        && incoming().appId == existing().appId
+        && incoming().downloads == existing().downloads + 1
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['downloads', 'updatedAt']);
+      allow delete: if false;
+    }
+
     // Gamura Launch Store: Cross-Device Cloud Sync for Installed Apps (Strict owner-only access)
     function isValidUserInstalledApps(data, userId) {
       return data.keys().hasAll(['uid', 'universeAppIds', 'mobileAppIds', 'customApps', 'updatedAt'])
