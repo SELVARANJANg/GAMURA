@@ -1,4 +1,12 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  memo,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   ArrowLeft,
   ArrowLeftRight,
@@ -18,7 +26,6 @@ import {
   Undo2,
   X,
 } from "lucide-react";
-import gamuraChessLogo from "../assets/images/gamura_chess_logo_1798341678869.jpg";
 import {
   BOARDS,
   BOTS,
@@ -47,6 +54,10 @@ import {
   type ChessResult,
   type MoveRecord,
 } from "./GamuraChessEngine";
+import {
+  GAMURA_CHESS_LOGO_FALLBACK,
+  GAMURA_CHESS_LOGO_URL,
+} from "../utils/gamuraStoreApps";
 
 interface GamuraChessPageProps {
   onBackHome: () => void;
@@ -121,8 +132,18 @@ interface GameState {
   res: ChessResult | null;
 }
 
+interface DragVisualState {
+  piece: string;
+  x: number;
+  y: number;
+  size: number;
+  isTouch: boolean;
+  fromSq: number;
+}
+
 const STORAGE_KEY = "gchess2";
 const PIECE_VALUES: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9 };
+const BOARD_SQUARES = Array.from({ length: 64 }, (_, i) => i);
 
 const todayStr = () => new Date().toDateString();
 
@@ -171,7 +192,7 @@ function loadSave(): SaveData {
   }
 }
 
-function writeSave(data: SaveData) {
+function writeSaveToStorage(data: SaveData) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch {
@@ -220,9 +241,10 @@ function restoreGame(saved: SavedGame | null): GameState | null {
       fen: saved.fen,
     });
     for (const [f, t, p] of saved.moves) {
-      const m = legalMoves(g.s).find((x) => x.f === f && x.t === t && (x.p || "") === p);
+      const legal = legalMoves(g.s);
+      const m = legal.find((x) => x.f === f && x.t === t && (x.p || "") === p);
       if (!m) return null;
-      const san = moveToSan(g.s, m);
+      const san = moveToSan(g.s, m, legal);
       g.s = makeMove(g.s, m);
       g.states.push(g.s);
       g.keys.push(positionKey(g.s));
@@ -231,7 +253,10 @@ function restoreGame(saved: SavedGame | null): GameState | null {
     g.res = evaluateResult(g.s, g.keys);
     if (saved.end) g.res = saved.end;
     if (Array.isArray(saved.clock) && saved.clock.length === 2) {
-      g.clock = [saved.clock[0], saved.clock[1]];
+      g.clock = [
+        Math.max(0, Number(saved.clock[0]) || 0),
+        Math.max(0, Number(saved.clock[1]) || 0),
+      ];
     }
     return g;
   } catch {
@@ -239,12 +264,39 @@ function restoreGame(saved: SavedGame | null): GameState | null {
   }
 }
 
+function serializeGame(g: GameState, flip: boolean): SavedGame {
+  return {
+    kind: g.kind,
+    fen: g.fen,
+    career: g.career,
+    mode: g.mode,
+    level: g.level,
+    me: g.me,
+    mins: g.mins,
+    clock: [g.clock[0], g.clock[1]],
+    flipped: flip,
+    helped: g.helped,
+    counted: g.counted,
+    moves: g.moves.map((x) => [x.m.f, x.m.t, x.m.p || ""]),
+    end: g.res && g.res.manual ? g.res : null,
+  };
+}
+
 function formatClock(ms: number): string {
   const s = Math.max(0, Math.ceil(ms / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-function PieceArt({
+function formatEvalLabel(cp: number, res: ChessResult | null): string {
+  if (res) {
+    return res.w === "w" ? "1-0" : res.w === "b" ? "0-1" : "½-½";
+  }
+  if (Math.abs(cp) > 90000) return cp > 0 ? "+M" : "-M";
+  const val = cp / 100;
+  return `${val >= 0 ? "+" : ""}${val.toFixed(1)}`;
+}
+
+const PieceArt = memo(function PieceArt({
   piece,
   setIndex,
   className = "w-full h-full",
@@ -260,67 +312,63 @@ function PieceArt({
   const detail = disc ? stroke : w ? (setIndex === 1 ? "#5a3d02" : stroke) : "#eee8dc";
   const key = piece.toLowerCase();
 
-  const renderShape = () => {
-    switch (key) {
-      case "p":
-        return (
-          <>
-            <path d="M18 19h9l-2 3c0 6 3 9 6 13H14c3-4 6-7 6-13z" />
-            <circle cx="22.5" cy="13" r="6" />
-          </>
-        );
-      case "r":
-        return <path d="M12 8h5v4h3V8h5v4h3V8h5v10l-4 3v11l3 3H13l3-3V21l-4-3z" />;
-      case "n":
-        return (
-          <>
-            <path d="M14 35c0-8 8-10 8-15-3 2-6 5-9 4s-3-4-1-7l8-9 1-4 4 4c8 2 11 10 10 27z" />
-            <circle
-              cx="19"
-              cy="14"
-              r="1.2"
-              stroke={disc ? (w ? "#f3e6c8" : "#3b2d20") : detail}
-              strokeWidth={1.8}
-            />
-          </>
-        );
-      case "b":
-        return (
-          <>
-            <path d="M22.5 10c8 6 10 13 5 19l3 6h-16l3-6c-5-6-3-13 5-19z" />
-            <circle cx="22.5" cy="7" r="3" />
-            <path
-              d="M22.5 17v8M19 21h7"
-              stroke={disc ? (w ? "#f3e6c8" : "#3b2d20") : detail}
-              strokeWidth={1.8}
-            />
-          </>
-        );
-      case "q":
-        return (
-          <>
-            <path d="M9 14l7 9 1-13 5.5 12L28 10l1 13 7-9-4 21H13z" />
-            <circle cx="9" cy="13" r="2.8" />
-            <circle cx="17" cy="9" r="2.8" />
-            <circle cx="28" cy="9" r="2.8" />
-            <circle cx="36" cy="13" r="2.8" />
-          </>
-        );
-      case "k":
-        return (
-          <>
-            <path d="M21 3h3v4h4v3h-4v6h-3v-6h-4V7h4z" />
-            <path d="M14 35c-9-10-4-19 3-18 3 0 5 3 5.5 6 .5-3 2.5-6 5.5-6 7-1 12 8 3 18z" />
-          </>
-        );
-      default:
-        return null;
-    }
-  };
+  let shape: React.ReactNode = null;
+  if (key === "p") {
+    shape = (
+      <>
+        <path d="M18 19h9l-2 3c0 6 3 9 6 13H14c3-4 6-7 6-13z" />
+        <circle cx="22.5" cy="13" r="6" />
+      </>
+    );
+  } else if (key === "r") {
+    shape = <path d="M12 8h5v4h3V8h5v4h3V8h5v10l-4 3v11l3 3H13l3-3V21l-4-3z" />;
+  } else if (key === "n") {
+    shape = (
+      <>
+        <path d="M14 35c0-8 8-10 8-15-3 2-6 5-9 4s-3-4-1-7l8-9 1-4 4 4c8 2 11 10 10 27z" />
+        <circle
+          cx="19"
+          cy="14"
+          r="1.2"
+          stroke={disc ? (w ? "#f3e6c8" : "#3b2d20") : detail}
+          strokeWidth={1.8}
+        />
+      </>
+    );
+  } else if (key === "b") {
+    shape = (
+      <>
+        <path d="M22.5 10c8 6 10 13 5 19l3 6h-16l3-6c-5-6-3-13 5-19z" />
+        <circle cx="22.5" cy="7" r="3" />
+        <path
+          d="M22.5 17v8M19 21h7"
+          stroke={disc ? (w ? "#f3e6c8" : "#3b2d20") : detail}
+          strokeWidth={1.8}
+        />
+      </>
+    );
+  } else if (key === "q") {
+    shape = (
+      <>
+        <path d="M9 14l7 9 1-13 5.5 12L28 10l1 13 7-9-4 21H13z" />
+        <circle cx="9" cy="13" r="2.8" />
+        <circle cx="17" cy="9" r="2.8" />
+        <circle cx="28" cy="9" r="2.8" />
+        <circle cx="36" cy="13" r="2.8" />
+      </>
+    );
+  } else if (key === "k") {
+    shape = (
+      <>
+        <path d="M21 3h3v4h4v3h-4v6h-3v-6h-4V7h4z" />
+        <path d="M14 35c-9-10-4-19 3-18 3 0 5 3 5.5 6 .5-3 2.5-6 5.5-6 7-1 12 8 3 18z" />
+      </>
+    );
+  }
 
   const body = (
     <g fill={fill} stroke={stroke} strokeWidth={1.6} strokeLinejoin="round">
-      {renderShape()}
+      {shape}
       <path d="M11 35h23v5H11z" />
     </g>
   );
@@ -349,38 +397,304 @@ function PieceArt({
       <g transform="translate(6.5 6) scale(.72)">{body}</g>
     </svg>
   );
+});
+
+const ChessLogoBadge = memo(function ChessLogoBadge({
+  onClick,
+}: {
+  onClick: () => void;
+}) {
+  const [stage, setStage] = useState<number>(0);
+  const src =
+    stage === 0
+      ? GAMURA_CHESS_LOGO_URL
+      : stage === 1
+        ? GAMURA_CHESS_LOGO_FALLBACK
+        : "";
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label="Go to Gamura Home"
+      title="Go to Gamura Home"
+      className="w-9 h-9 rounded-[10px] bg-white border border-black/10 overflow-hidden shrink-0 cursor-pointer shadow-xs flex items-center justify-center p-0.5 transition-transform active:scale-95"
+    >
+      {src ? (
+        <img
+          src={src}
+          alt="GAMURA Chess (GCG)"
+          referrerPolicy="no-referrer"
+          onError={() => setStage((s) => s + 1)}
+          className="w-full h-full object-contain"
+        />
+      ) : (
+        <span className="font-extrabold text-[#0a6cff] text-sm leading-none">
+          G
+        </span>
+      )}
+    </button>
+  );
+});
+
+interface BoardGridProps {
+  displayPos: ChessPosition;
+  boardTheme: (typeof BOARDS)[number];
+  setIndex: number;
+  boardPx: number;
+  flipped: boolean;
+  sel: number;
+  checkSq: number;
+  lastMove: ChessMove | null;
+  hint: ChessMove | null;
+  isLive: boolean;
+  showCoords: boolean;
+  showDots: boolean;
+  selTargets: Map<number, boolean>;
+  dragFromSq: number;
+  cellRefs: React.MutableRefObject<(HTMLButtonElement | null)[]>;
+  boardRef: React.RefObject<HTMLDivElement | null>;
+  onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => void;
+  onPointerMove: (e: React.PointerEvent<HTMLDivElement>) => void;
+  onPointerUp: (e: React.PointerEvent<HTMLDivElement>) => void;
+  onPointerCancel: (e: React.PointerEvent<HTMLDivElement>) => void;
+  onKeyboardSquareClick: (sqIdx: number) => void;
 }
+
+const ChessBoardGrid = memo(function ChessBoardGrid({
+  displayPos,
+  boardTheme,
+  setIndex,
+  boardPx,
+  flipped,
+  sel,
+  checkSq,
+  lastMove,
+  hint,
+  isLive,
+  showCoords,
+  showDots,
+  selTargets,
+  dragFromSq,
+  cellRefs,
+  boardRef,
+  onPointerDown,
+  onPointerMove,
+  onPointerUp,
+  onPointerCancel,
+  onKeyboardSquareClick,
+}: BoardGridProps) {
+  return (
+    <div
+      ref={boardRef}
+      role="grid"
+      aria-label="Chess board"
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerCancel}
+      className="grid grid-cols-8 grid-rows-8 rounded-[8px] overflow-hidden touch-none"
+      style={{ width: `${boardPx}px`, height: `${boardPx}px` }}
+    >
+      {BOARD_SQUARES.map((v) => {
+        const sqIdx = flipped ? 63 - v : v;
+        const piece = displayPos.b[sqIdx];
+        const r = v >> 3;
+        const f = v & 7;
+        const isDark = ((r + f) & 1) === 1;
+        const isLast = Boolean(lastMove && (lastMove.f === sqIdx || lastMove.t === sqIdx));
+        const isSel = sqIdx === sel;
+        const isCheckSq = sqIdx === checkSq;
+        const hasTarget = selTargets.has(sqIdx);
+        const isCaptureTarget = selTargets.get(sqIdx) === true;
+        const isHintSq = Boolean(hint && isLive && (hint.f === sqIdx || hint.t === sqIdx));
+        const name = squareName(sqIdx);
+        const isDragged = dragFromSq === sqIdx;
+
+        let overlayCls = "";
+        if (isHintSq) overlayCls = "gc-sq-hint";
+        else if (isCheckSq) overlayCls = "gc-sq-check";
+        else if (hasTarget && showDots) {
+          overlayCls = isCaptureTarget ? "gc-sq-take" : "gc-sq-move";
+        }
+
+        const coordColor = isDark ? boardTheme[1] : boardTheme[2];
+
+        return (
+          <button
+            key={v}
+            ref={(el) => {
+              cellRefs.current[v] = el;
+            }}
+            type="button"
+            data-sq={sqIdx}
+            aria-label={
+              name +
+              (piece
+                ? ` ${piece < "a" ? "white" : "black"} ${PIECE_NAMES[piece.toLowerCase()]}`
+                : "")
+            }
+            onClick={(e) => {
+              if (e.detail !== 0) return;
+              onKeyboardSquareClick(sqIdx);
+            }}
+            className={`gc-sq relative min-w-0 min-h-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--gc-tint)] focus-visible:-outline-offset-2 ${overlayCls}`}
+            style={{
+              backgroundColor: isDark ? boardTheme[2] : boardTheme[1],
+            }}
+          >
+            {isLast && (
+              <span
+                className="absolute inset-0 pointer-events-none"
+                style={{ backgroundColor: "rgba(255, 214, 10, 0.34)" }}
+              />
+            )}
+            {isSel && (
+              <span
+                className="absolute inset-0 pointer-events-none"
+                style={{ backgroundColor: "rgba(255, 214, 10, 0.58)" }}
+              />
+            )}
+            {piece && (
+              <span
+                data-piece-wrap="1"
+                className={`absolute inset-[4%] z-10 pointer-events-none gc-sq-piece ${
+                  isDragged ? "opacity-20" : ""
+                }`}
+              >
+                <PieceArt piece={piece} setIndex={setIndex} />
+              </span>
+            )}
+            {showCoords && f === 0 && (
+              <span
+                className="absolute left-[3px] top-[2px] text-[10px] font-bold pointer-events-none z-20 opacity-90 leading-none"
+                style={{ color: coordColor }}
+              >
+                {name[1]}
+              </span>
+            )}
+            {showCoords && r === 7 && (
+              <span
+                className="absolute right-[3px] bottom-[2px] text-[10px] font-bold pointer-events-none z-20 opacity-90 leading-none"
+                style={{ color: coordColor }}
+              >
+                {name[0]}
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+});
+
+const PlayerCard = memo(function PlayerCard({
+  name,
+  side,
+  active,
+  taken,
+  lead,
+  setIndex,
+  clockSec,
+  showClock,
+}: {
+  name: string;
+  side: "w" | "b";
+  active: boolean;
+  taken: string[];
+  lead: number;
+  setIndex: number;
+  clockSec: number;
+  showClock: boolean;
+}) {
+  return (
+    <div
+      className={`flex items-center gap-2.5 rounded-[18px] px-2.5 py-1.5 min-h-[50px] border transition-colors backdrop-blur-md ${
+        active
+          ? "border-[#0a6cff] shadow-[0_0_0_1px_#0a6cff,0_6px_18px_rgba(10,108,255,0.2)]"
+          : "border-[var(--gc-line)]"
+      }`}
+      style={{ background: "var(--gc-glass)" }}
+    >
+      <div
+        className={`w-9 h-9 rounded-xl grid place-items-center font-extrabold text-sm text-white shrink-0 ${
+          side === "w"
+            ? "bg-gradient-to-br from-[#ffb340] to-[#e8590c]"
+            : "bg-gradient-to-br from-[#6b7cff] to-[#3b2fa8]"
+        }`}
+      >
+        {name[0]}
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="text-sm font-bold truncate leading-tight">{name}</div>
+        {(taken.length > 0 || lead > 0) && (
+          <div className="flex items-center h-4 overflow-hidden mt-0.5">
+            {taken.map((p, idx) => (
+              <span key={idx} className="w-4 h-4 -mr-1 shrink-0 inline-block">
+                <PieceArt piece={p} setIndex={setIndex} />
+              </span>
+            ))}
+            {lead > 0 && (
+              <span className="text-[11px] font-semibold text-[var(--gc-mute)] ml-2 tabular-nums">
+                +{lead}
+              </span>
+            )}
+          </div>
+        )}
+      </div>
+      {showClock && (
+        <div
+          className={`font-mono font-bold text-[18px] rounded-[10px] px-2.5 py-0.5 tabular-nums shrink-0 ${
+            clockSec <= 15 && active ? "text-[#dc2626]" : ""
+          }`}
+          style={{ background: "var(--gc-fill)" }}
+        >
+          {formatClock(clockSec * 1000)}
+        </div>
+      )}
+    </div>
+  );
+});
 
 export default function GamuraChessPage({
   onBackHome,
   onBackStore,
 }: GamuraChessPageProps) {
-  const initialSave = useMemo(() => loadSave(), []);
-  const initialGameObj = useMemo(() => {
-    const restored = restoreGame(initialSave.game);
+  const initialData = useMemo(() => {
+    const saved = loadSave();
+    const restored = restoreGame(saved.game);
     if (restored) {
       return {
+        save: saved,
         game: restored,
-        flipped: Boolean(initialSave.game?.flipped),
+        flipped: Boolean(saved.game?.flipped),
       };
     }
-    const p = initialSave.prefs;
+    const p = saved.prefs;
     const me: "w" | "b" = p.color === "r" ? (Math.random() < 0.5 ? "w" : "b") : p.color;
+    const fresh = createFreshGame({ mode: p.mode, level: p.level, me, mins: p.mins });
+    const flip = p.mode === "ai" && me === "b";
+    saved.game = serializeGame(fresh, flip);
+    writeSaveToStorage(saved);
     return {
-      game: createFreshGame({ mode: p.mode, level: p.level, me, mins: p.mins }),
-      flipped: p.mode === "ai" && me === "b",
+      save: saved,
+      game: fresh,
+      flipped: flip,
     };
-  }, [initialSave]);
+  }, []);
 
-  const [save, setSave] = useState<SaveData>(initialSave);
-  const [game, setGame] = useState<GameState>(initialGameObj.game);
-  const [view, setView] = useState<number>(initialGameObj.game.moves.length);
+  const [save, setSave] = useState<SaveData>(initialData.save);
+  const [game, setGame] = useState<GameState>(initialData.game);
+  const [view, setView] = useState<number>(initialData.game.moves.length);
   const [sel, setSel] = useState<number>(-1);
-  const [flipped, setFlipped] = useState<boolean>(initialGameObj.flipped);
+  const [flipped, setFlipped] = useState<boolean>(initialData.flipped);
   const [hint, setHint] = useState<ChessMove | null>(null);
   const [thinking, setThinking] = useState<boolean>(false);
   const [hinting, setHinting] = useState<boolean>(false);
-  const [evalPct, setEvalPct] = useState<number>(50);
+  const [evalState, setEvalState] = useState<{ pct: number; cp: number }>({
+    pct: 50,
+    cp: 0,
+  });
   const [tab, setTab] = useState<SheetTab>(null);
   const [sheetFull, setSheetFull] = useState<boolean>(false);
   const [sheetDragHeight, setSheetDragHeight] = useState<number | null>(null);
@@ -393,42 +707,51 @@ export default function GamuraChessPage({
     stars: number;
     career: number;
     nextPuzzle: number;
-    won: boolean;
   } | null>(null);
   const [copyFallback, setCopyFallback] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string>("");
   const [fenInput, setFenInput] = useState<string>("");
-  const [boardPx, setBoardPx] = useState<number>(480);
+  const [boardPx, setBoardPx] = useState<number>(() => {
+    if (typeof window === "undefined") return 400;
+    const est = Math.min(window.innerWidth - 48, window.innerHeight - 280, 620);
+    return Math.floor(Math.max(200, est) / 8) * 8;
+  });
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
-  const [clockTick, setClockTick] = useState<number>(0);
-  const [dragVisual, setDragVisual] = useState<{
-    piece: string;
-    x: number;
-    y: number;
-    size: number;
-    isTouch: boolean;
-    fromSq: number;
-  } | null>(null);
+  const [clockSec, setClockSec] = useState<[number, number]>([
+    Math.ceil(initialData.game.clock[0] / 1000),
+    Math.ceil(initialData.game.clock[1] / 1000),
+  ]);
+  const [dragVisual, setDragVisual] = useState<DragVisualState | null>(null);
   const [lastAnim, setLastAnim] = useState<{ m: ChessMove; nonce: number } | null>(null);
+  const [shakeBoard, setShakeBoard] = useState<boolean>(false);
 
   const gameRef = useRef<GameState>(game);
   const saveRef = useRef<SaveData>(save);
   const flippedRef = useRef<boolean>(flipped);
+  const viewRef = useRef<number>(view);
+  const selRef = useRef<number>(sel);
   const tabRef = useRef<SheetTab>(tab);
   const modalOpenRef = useRef<boolean>(false);
+  const clockSecRef = useRef<[number, number]>(clockSec);
+
   const stageRef = useRef<HTMLDivElement | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
   const boardRef = useRef<HTMLDivElement | null>(null);
   const cellRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const workerRef = useRef<Worker | null>(null);
+  const sheetElRef = useRef<HTMLDivElement | null>(null);
+
+  const aiWorkerRef = useRef<Worker | null>(null);
   const evalWorkerRef = useRef<Worker | null>(null);
   const workerUrlRef = useRef<string | null>(null);
   const jobRef = useRef<number>(0);
-  const lastClockRef = useRef<number>(Date.now());
-  const shownSecondRef = useRef<number>(-1);
-  const toastTimerRef = useRef<number | null>(null);
-  const audioCtxRef = useRef<AudioContext | null>(null);
+  const evalJobRef = useRef<number>(0);
+  const evalDebounceRef = useRef<number | null>(null);
+  const aiDeliverTimerRef = useRef<number | null>(null);
   const finishTimerRef = useRef<number | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const shakeTimerRef = useRef<number | null>(null);
+  const lastClockRef = useRef<number>(Date.now());
+  const audioCtxRef = useRef<AudioContext | null>(null);
   const dragRef = useRef<{
     fromSq: number;
     again: boolean;
@@ -440,11 +763,12 @@ export default function GamuraChessPage({
     piece: string;
   } | null>(null);
   const sheetGrabRef = useRef<{ y: number; h: number; id: number } | null>(null);
-  const sheetElRef = useRef<HTMLDivElement | null>(null);
 
   gameRef.current = game;
   saveRef.current = save;
   flippedRef.current = flipped;
+  viewRef.current = view;
+  selRef.current = sel;
   tabRef.current = tab;
   modalOpenRef.current = Boolean(resultModal || promoList || copyFallback);
 
@@ -452,6 +776,15 @@ export default function GamuraChessPage({
     setToastMsg(msg);
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
     toastTimerRef.current = window.setTimeout(() => setToastMsg(""), 2200);
+  }, []);
+
+  const triggerShake = useCallback(() => {
+    setShakeBoard(false);
+    requestAnimationFrame(() => {
+      setShakeBoard(true);
+      if (shakeTimerRef.current) window.clearTimeout(shakeTimerRef.current);
+      shakeTimerRef.current = window.setTimeout(() => setShakeBoard(false), 360);
+    });
   }, []);
 
   const beep = useCallback((freq: number, dur = 0.09, vol = 0.2, delay = 0) => {
@@ -463,7 +796,7 @@ export default function GamuraChessPage({
       if (!AC) return;
       if (!audioCtxRef.current) audioCtxRef.current = new AC();
       const ac = audioCtxRef.current;
-      ac.resume().catch(() => {});
+      if (ac.state === "suspended") ac.resume().catch(() => {});
       const o = ac.createOscillator();
       const g = ac.createGain();
       const t = ac.currentTime + delay;
@@ -480,29 +813,29 @@ export default function GamuraChessPage({
     }
   }, []);
 
-  const persistState = useCallback((nextGame: GameState, nextSave: SaveData, nextFlip: boolean) => {
-    const merged: SaveData = { ...nextSave };
-    if (nextGame.kind !== "puzzle") {
-      merged.game = {
-        kind: nextGame.kind,
-        fen: nextGame.fen,
-        career: nextGame.career,
-        mode: nextGame.mode,
-        level: nextGame.level,
-        me: nextGame.me,
-        mins: nextGame.mins,
-        clock: [nextGame.clock[0], nextGame.clock[1]],
-        flipped: nextFlip,
-        helped: nextGame.helped,
-        counted: nextGame.counted,
-        moves: nextGame.moves.map((x) => [x.m.f, x.m.t, x.m.p || ""]),
-        end: nextGame.res && nextGame.res.manual ? nextGame.res : null,
-      };
+  const syncClockDisplay = useCallback((clock: [number, number]) => {
+    const next: [number, number] = [
+      Math.max(0, Math.ceil(clock[0] / 1000)),
+      Math.max(0, Math.ceil(clock[1] / 1000)),
+    ];
+    if (next[0] !== clockSecRef.current[0] || next[1] !== clockSecRef.current[1]) {
+      clockSecRef.current = next;
+      setClockSec(next);
     }
-    saveRef.current = merged;
-    setSave(merged);
-    writeSave(merged);
   }, []);
+
+  const persistState = useCallback(
+    (nextGame: GameState, nextSave: SaveData, nextFlip: boolean) => {
+      const merged: SaveData =
+        nextGame.kind !== "puzzle"
+          ? { ...nextSave, game: serializeGame(nextGame, nextFlip) }
+          : { ...nextSave };
+      saveRef.current = merged;
+      setSave(merged);
+      writeSaveToStorage(merged);
+    },
+    [],
+  );
 
   const recordDaily = useCallback(
     (nextSave: SaveData, key: "win" | "solve" | "capture" | "check", amount = 1): SaveData => {
@@ -533,45 +866,57 @@ export default function GamuraChessPage({
     return workerUrlRef.current;
   }, []);
 
-  const stopAiWorker = useCallback(() => {
-    if (workerRef.current) {
-      workerRef.current.terminate();
-      workerRef.current = null;
+  const getAiWorker = useCallback(() => {
+    if (!aiWorkerRef.current) {
+      aiWorkerRef.current = new Worker(getWorkerUrl());
+    }
+    return aiWorkerRef.current;
+  }, [getWorkerUrl]);
+
+  const terminateAiWorker = useCallback(() => {
+    if (aiWorkerRef.current) {
+      aiWorkerRef.current.terminate();
+      aiWorkerRef.current = null;
     }
   }, []);
 
-  const cancelAi = useCallback(() => {
-    jobRef.current += 1;
-    stopAiWorker();
-    if (finishTimerRef.current) {
-      window.clearTimeout(finishTimerRef.current);
-      finishTimerRef.current = null;
-    }
-    setThinking(false);
-    setHinting(false);
-  }, [stopAiWorker]);
+  const cancelAi = useCallback(
+    (resetWorker = false) => {
+      jobRef.current += 1;
+      if (aiDeliverTimerRef.current) {
+        window.clearTimeout(aiDeliverTimerRef.current);
+        aiDeliverTimerRef.current = null;
+      }
+      if (finishTimerRef.current) {
+        window.clearTimeout(finishTimerRef.current);
+        finishTimerRef.current = null;
+      }
+      if (resetWorker) terminateAiWorker();
+      setThinking(false);
+      setHinting(false);
+    },
+    [terminateAiWorker],
+  );
 
   const askEngine = useCallback(
     (pos: ChessPosition, level: number, seen: string[], done: (m: ChessMove | null) => void) => {
       const id = ++jobRef.current;
       const [, depth, ms, noise] = BOTS[level] || BOTS[2];
-      stopAiWorker();
       const runLocal = () => {
-        window.setTimeout(() => {
+        aiDeliverTimerRef.current = window.setTimeout(() => {
           if (id === jobRef.current) {
             done(findBestMove(pos, Math.min(depth, 3), Math.min(ms, 800), noise, seen));
           }
         }, 30);
       };
       try {
-        const w = new Worker(getWorkerUrl());
-        workerRef.current = w;
+        const w = getAiWorker();
         w.onmessage = (e: MessageEvent<{ id: number; m: ChessMove | null }>) => {
           if (e.data.id === jobRef.current) done(e.data.m);
         };
         w.onerror = (e) => {
           e.preventDefault();
-          stopAiWorker();
+          terminateAiWorker();
           runLocal();
         };
         w.postMessage({ id, s: pos, depth, ms, noise, seen });
@@ -579,7 +924,7 @@ export default function GamuraChessPage({
         runLocal();
       }
     },
-    [getWorkerUrl, stopAiWorker],
+    [getAiWorker, terminateAiWorker],
   );
 
   const isAiTurn = useCallback((g: GameState) => {
@@ -608,7 +953,6 @@ export default function GamuraChessPage({
           stars: 0,
           career: 0,
           nextPuzzle,
-          won: true,
         });
         return;
       }
@@ -657,7 +1001,6 @@ export default function GamuraChessPage({
         stars,
         career: g.career,
         nextPuzzle: -1,
-        won,
       });
     },
     [beep, persistState, recordDaily],
@@ -672,14 +1015,14 @@ export default function GamuraChessPage({
       const started = Date.now();
       const deliver = (m: ChessMove | null) => {
         const currentJob = jobRef.current;
-        window.setTimeout(
+        aiDeliverTimerRef.current = window.setTimeout(
           () => {
             if (currentJob === jobRef.current && m) {
               setThinking(false);
               playMoveRef.current(m, true);
             }
           },
-          Math.max(0, 500 - (Date.now() - started)),
+          Math.max(0, 420 - (Date.now() - started)),
         );
       };
       if (g.kind === "puzzle") {
@@ -687,12 +1030,12 @@ export default function GamuraChessPage({
         const list = legalMoves(g.s);
         const reply =
           list.find((m) => findMates(makeMove(g.s, m), 1).length === 0) || list[0] || null;
-        window.setTimeout(() => {
+        aiDeliverTimerRef.current = window.setTimeout(() => {
           if (id === jobRef.current && reply) {
             setThinking(false);
             playMoveRef.current(reply, true);
           }
-        }, 480);
+        }, 420);
         return;
       }
       askEngine(g.s, g.level, g.keys, deliver);
@@ -703,9 +1046,10 @@ export default function GamuraChessPage({
   const playMove = useCallback(
     (m: ChessMove, animate = true) => {
       const g = gameRef.current;
-      cancelAi();
+      cancelAi(false);
       const human = !(g.mode === "ai" && (g.s.w ? "w" : "b") !== g.me);
-      const san = moveToSan(g.s, m);
+      const currentLegal = legalMoves(g.s);
+      const san = moveToSan(g.s, m, currentLegal);
       const taken = Boolean(g.s.b[m.t] || m.e);
       const nextPos = makeMove(g.s, m);
       const nextStates = [...g.states, nextPos];
@@ -725,14 +1069,18 @@ export default function GamuraChessPage({
         keys: nextKeys,
         moves: nextMoves,
         res: nextRes,
+        clock: [g.clock[0], g.clock[1]],
       };
       gameRef.current = nextGame;
+      viewRef.current = nextMoves.length;
+      selRef.current = -1;
       setGame(nextGame);
       setView(nextMoves.length);
       setSel(-1);
       setHint(null);
       if (animate) setLastAnim({ m, nonce: Date.now() });
       lastClockRef.current = Date.now();
+      syncClockDisplay(nextGame.clock);
 
       if (taken) {
         beep(170, 0.12, 0.28);
@@ -758,17 +1106,19 @@ export default function GamuraChessPage({
         maybeTriggerAI(nextGame);
       }
     },
-    [beep, cancelAi, finishGame, maybeTriggerAI, persistState, recordDaily],
+    [beep, cancelAi, finishGame, maybeTriggerAI, persistState, recordDaily, syncClockDisplay],
   );
   playMoveRef.current = playMove;
 
   const beginGame = useCallback(
     (g: GameState, flip: boolean) => {
-      cancelAi();
+      cancelAi(true);
       gameRef.current = g;
       flippedRef.current = flip;
+      viewRef.current = g.moves.length;
+      selRef.current = -1;
       setGame(g);
-      setView(0);
+      setView(g.moves.length);
       setSel(-1);
       setHint(null);
       setFlipped(flip);
@@ -778,10 +1128,11 @@ export default function GamuraChessPage({
       setSheetFull(false);
       setArmed(null);
       lastClockRef.current = Date.now();
+      syncClockDisplay(g.clock);
       persistState(g, saveRef.current, flip);
       maybeTriggerAI(g);
     },
-    [cancelAi, maybeTriggerAI, persistState],
+    [cancelAi, maybeTriggerAI, persistState, syncClockDisplay],
   );
 
   const startFreeGame = useCallback(() => {
@@ -824,7 +1175,6 @@ export default function GamuraChessPage({
     const restored = restoreGame(saveRef.current.game);
     if (restored) {
       beginGame(restored, Boolean(saveRef.current.game?.flipped));
-      setView(restored.moves.length);
     } else {
       startFreeGame();
     }
@@ -832,32 +1182,36 @@ export default function GamuraChessPage({
 
   const endGameManual = useCallback(
     (winner: "w" | "b" | "d", why: string) => {
-      cancelAi();
+      cancelAi(true);
       const nextGame: GameState = {
         ...gameRef.current,
         res: { w: winner, why, manual: true },
+        clock: [gameRef.current.clock[0], gameRef.current.clock[1]],
       };
       gameRef.current = nextGame;
+      viewRef.current = nextGame.moves.length;
+      selRef.current = -1;
       setGame(nextGame);
       setSel(-1);
       setView(nextGame.moves.length);
+      syncClockDisplay(nextGame.clock);
       persistState(nextGame, saveRef.current, flippedRef.current);
       finishGame(nextGame);
     },
-    [cancelAi, finishGame, persistState],
+    [cancelAi, finishGame, persistState, syncClockDisplay],
   );
 
   const canMoveNow = useCallback(
-    (g: GameState = gameRef.current, v: number = view) =>
+    (g: GameState = gameRef.current, v: number = viewRef.current) =>
       !g.res && !isAiTurn(g) && v === g.moves.length,
-    [isAiTurn, view],
+    [isAiTurn],
   );
 
   const handleUndo = useCallback(() => {
     const g = gameRef.current;
     if (g.kind === "puzzle" || !g.moves.length) return;
     if (g.mode === "ai" && g.moves.length < (g.me === "w" ? 1 : 2)) return;
-    cancelAi();
+    cancelAi(true);
     const step = g.mode === "ai" && (g.s.w ? "w" : "b") === g.me ? 2 : 1;
     const len = Math.max(0, g.moves.length - step);
     const nextStates = g.states.slice(0, len + 1);
@@ -871,8 +1225,11 @@ export default function GamuraChessPage({
       moves: nextMoves,
       res: null,
       helped: true,
+      clock: [g.clock[0], g.clock[1]],
     };
     gameRef.current = nextGame;
+    viewRef.current = len;
+    selRef.current = -1;
     setGame(nextGame);
     setView(len);
     setSel(-1);
@@ -884,14 +1241,15 @@ export default function GamuraChessPage({
 
   const handleHint = useCallback(() => {
     const g = gameRef.current;
-    if (!canMoveNow(g, view) || hinting) return;
-    cancelAi();
+    if (!canMoveNow(g, viewRef.current) || hinting) return;
+    cancelAi(false);
     const helpedGame: GameState = { ...g, helped: true };
     gameRef.current = helpedGame;
     setGame(helpedGame);
     if (g.kind === "puzzle") {
       const left = g.depth - Math.floor(g.moves.length / 2);
       setHint(findMates(g.s, Math.max(1, left))[0] || null);
+      selRef.current = -1;
       setSel(-1);
       return;
     }
@@ -899,9 +1257,10 @@ export default function GamuraChessPage({
     askEngine(g.s, 5, g.keys, (m) => {
       setHinting(false);
       setHint(m);
+      selRef.current = -1;
       setSel(-1);
     });
-  }, [askEngine, canMoveNow, cancelAi, hinting, view]);
+  }, [askEngine, canMoveNow, cancelAi, hinting]);
 
   const handleFlip = useCallback(() => {
     const next = !flippedRef.current;
@@ -911,7 +1270,10 @@ export default function GamuraChessPage({
   }, [persistState]);
 
   const goView = useCallback((n: number) => {
-    setView(Math.max(0, Math.min(gameRef.current.moves.length, n)));
+    const clamped = Math.max(0, Math.min(gameRef.current.moves.length, n));
+    viewRef.current = clamped;
+    selRef.current = -1;
+    setView(clamped);
     setSel(-1);
   }, []);
 
@@ -924,8 +1286,10 @@ export default function GamuraChessPage({
         const left = g.depth - Math.floor(g.moves.length / 2);
         const good = findMates(g.s, Math.max(1, left));
         if (!good.some((m) => m.f === fromSq && m.t === toSq)) {
+          selRef.current = -1;
           setSel(-1);
           beep(150, 0.2);
+          triggerShake();
           showToast("Not the move. Try again.");
           return true;
         }
@@ -942,73 +1306,96 @@ export default function GamuraChessPage({
       setPromoList(list);
       return true;
     },
-    [beep, playMove, showToast],
+    [beep, playMove, showToast, triggerShake],
   );
 
   const showEvalBar = save.eval && game.kind !== "puzzle" && game.kind !== "career";
 
-  /* Run initial AI move if restored game left computer to move */
+  /* Run initial AI move if restored game left computer to move, and clean up workers on unmount */
   useEffect(() => {
     if (isAiTurn(gameRef.current)) {
       maybeTriggerAI(gameRef.current);
     }
     return () => {
-      cancelAi();
-      if (evalWorkerRef.current) evalWorkerRef.current.terminate();
-      if (workerUrlRef.current) URL.revokeObjectURL(workerUrlRef.current);
+      cancelAi(true);
+      if (evalDebounceRef.current) window.clearTimeout(evalDebounceRef.current);
+      if (evalWorkerRef.current) {
+        evalWorkerRef.current.terminate();
+        evalWorkerRef.current = null;
+      }
+      if (workerUrlRef.current) {
+        URL.revokeObjectURL(workerUrlRef.current);
+        workerUrlRef.current = null;
+      }
       if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+      if (shakeTimerRef.current) window.clearTimeout(shakeTimerRef.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /* Evaluation bar computation */
+  /* Debounced persistent evaluation worker */
   useEffect(() => {
     if (!showEvalBar) return;
-    if (evalWorkerRef.current) {
-      evalWorkerRef.current.terminate();
-      evalWorkerRef.current = null;
-    }
+    if (evalDebounceRef.current) window.clearTimeout(evalDebounceRef.current);
+
     if (view === game.moves.length && game.res) {
-      setEvalPct(game.res.w === "w" ? 100 : game.res.w === "b" ? 0 : 50);
+      setEvalState({
+        pct: game.res.w === "w" ? 100 : game.res.w === "b" ? 0 : 50,
+        cp: game.res.w === "w" ? 99999 : game.res.w === "b" ? -99999 : 0,
+      });
       return;
     }
+
     const pos = game.states[view] || game.s;
-    try {
-      const w = new Worker(getWorkerUrl());
-      evalWorkerRef.current = w;
-      w.onmessage = (e: MessageEvent<{ m: number }>) => {
-        const cp = e.data.m;
-        setEvalPct(100 / (1 + Math.pow(10, -cp / 500)));
-      };
-      w.onerror = (e) => e.preventDefault();
-      w.postMessage({ s: pos, eval: 1 });
-    } catch {
-      /* ignore worker unavailability */
-    }
+    const reqId = ++evalJobRef.current;
+
+    evalDebounceRef.current = window.setTimeout(() => {
+      try {
+        if (!evalWorkerRef.current) {
+          evalWorkerRef.current = new Worker(getWorkerUrl());
+          evalWorkerRef.current.onerror = (e) => {
+            e.preventDefault();
+            evalWorkerRef.current?.terminate();
+            evalWorkerRef.current = null;
+          };
+        }
+        evalWorkerRef.current.onmessage = (e: MessageEvent<{ id: number; m: number }>) => {
+          if (e.data.id !== evalJobRef.current) return;
+          const cp = e.data.m;
+          setEvalState({
+            pct: 100 / (1 + Math.pow(10, -cp / 500)),
+            cp,
+          });
+        };
+        evalWorkerRef.current.postMessage({ id: reqId, s: pos, eval: 1 });
+      } catch {
+        /* ignore worker unavailability */
+      }
+    }, 140);
   }, [game.moves.length, game.res, game.s, game.states, getWorkerUrl, showEvalBar, view]);
 
-  /* Dynamic board sizing via ResizeObserver */
-  useEffect(() => {
+  /* Dynamic board sizing before paint via useLayoutEffect + ResizeObserver */
+  useLayoutEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
     const fit = () => {
       const frame = frameRef.current;
       const pad = frame ? parseFloat(getComputedStyle(frame).paddingLeft) * 2 : 16;
       const raw = Math.min(stage.clientWidth, stage.clientHeight) - pad;
-      const size = Math.floor(Math.max(200, raw) / 8) * 8;
-      setBoardPx(size);
+      const size = Math.floor(Math.max(192, raw) / 8) * 8;
+      setBoardPx((prev) => (prev === size ? prev : size));
     };
+    fit();
     const ro = new ResizeObserver(fit);
     ro.observe(stage);
     window.addEventListener("resize", fit);
-    fit();
     return () => {
       ro.disconnect();
       window.removeEventListener("resize", fit);
     };
-  }, []);
+  }, [showEvalBar]);
 
-  /* Chess clock interval */
+  /* Lightweight clock loop: updates React ONLY when displayed whole second changes & never calls setSave */
   useEffect(() => {
     const id = window.setInterval(() => {
       const now = Date.now();
@@ -1017,42 +1404,52 @@ export default function GamuraChessPage({
       const g = gameRef.current;
       if (!g.mins || g.res || !g.moves.length) return;
       if (g.mode === "two" && (tabRef.current || modalOpenRef.current)) return;
+
       const idx = g.s.w ? 0 : 1;
-      const nextVal = Math.max(0, g.clock[idx] - dt);
-      g.clock[idx] = nextVal;
-      setClockTick((t) => t + 1);
-      if (nextVal <= 0) {
+      g.clock[idx] = Math.max(0, g.clock[idx] - dt);
+
+      if (g.clock[idx] <= 0) {
+        syncClockDisplay(g.clock);
         const other: "w" | "b" = g.s.w ? "b" : "w";
         const otherPieces = g.s.b.filter((p) => p && (p < "a") === (other === "w")).length;
         endGameManual(otherPieces > 1 ? other : "d", "Time is up");
-      } else {
-        const sec = Math.floor(now / 1000);
-        if (sec !== shownSecondRef.current) {
-          shownSecondRef.current = sec;
-          persistState(g, saveRef.current, flippedRef.current);
+        return;
+      }
+
+      const prevSec0 = clockSecRef.current[0];
+      const prevSec1 = clockSecRef.current[1];
+      syncClockDisplay(g.clock);
+      if (prevSec0 !== clockSecRef.current[0] || prevSec1 !== clockSecRef.current[1]) {
+        if (g.kind !== "puzzle") {
+          const snapshot: SaveData = {
+            ...saveRef.current,
+            game: serializeGame(g, flippedRef.current),
+          };
+          saveRef.current = snapshot;
+          writeSaveToStorage(snapshot);
         }
       }
-    }, 200);
+    }, 250);
     return () => window.clearInterval(id);
-  }, [endGameManual, persistState]);
+  }, [endGameManual, syncClockDisplay]);
 
-  /* Piece move slide animation */
-  useEffect(() => {
+  /* Piece move slide animation executed pre-paint so zero flash */
+  useLayoutEffect(() => {
     if (!lastAnim) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const { f, t } = lastAnim.m;
     const fromCell = cellRefs.current[flipped ? 63 - f : f];
     const toCell = cellRefs.current[flipped ? 63 - t : t];
-    const svg = toCell?.querySelector("svg");
-    if (fromCell && toCell && svg && svg.animate) {
+    const wrap = toCell?.querySelector("[data-piece-wrap]") as HTMLElement | null;
+    if (fromCell && toCell && wrap && wrap.animate) {
       const a = fromCell.getBoundingClientRect();
       const b = toCell.getBoundingClientRect();
-      svg.animate(
+      wrap.animate(
         [
           { transform: `translate(${(a.x - b.x) / 0.92}px, ${(a.y - b.y) / 0.92}px)` },
-          { transform: "none" },
+          { transform: "translate(0px, 0px)" },
         ],
-        { duration: 220, easing: "cubic-bezier(.3,.9,.3,1)" },
+        { duration: 200, easing: "cubic-bezier(.25,.9,.3,1)" },
       );
     }
   }, [flipped, lastAnim]);
@@ -1066,6 +1463,7 @@ export default function GamuraChessPage({
         setCopyFallback(null);
         setTab(null);
         setSheetFull(false);
+        selRef.current = -1;
         setSel(-1);
         return;
       }
@@ -1081,10 +1479,10 @@ export default function GamuraChessPage({
       }
       if (e.key === "ArrowLeft") {
         e.preventDefault();
-        goView(view - 1);
+        goView(viewRef.current - 1);
       } else if (e.key === "ArrowRight") {
         e.preventDefault();
-        goView(view + 1);
+        goView(viewRef.current + 1);
       } else if (e.key === "u") {
         e.preventDefault();
         handleUndo();
@@ -1098,52 +1496,65 @@ export default function GamuraChessPage({
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [goView, handleFlip, handleHint, handleUndo, view]);
+  }, [goView, handleFlip, handleHint, handleUndo]);
 
-  /* Fullscreen change listener */
+  /* Fullscreen listener */
   useEffect(() => {
     const onFs = () => setIsFullscreen(Boolean(document.fullscreenElement));
     document.addEventListener("fullscreenchange", onFs);
     return () => document.removeEventListener("fullscreenchange", onFs);
   }, []);
 
-  /* Board pointer drag & tap handlers */
-  const onBoardPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0 || dragRef.current) return;
-    const target = (e.target as HTMLElement).closest(".gc-sq") as HTMLElement | null;
-    if (!target) return;
-    e.preventDefault();
-    const sqIdx = Number(target.dataset.sq);
-    if (view < game.moves.length) {
-      goView(game.moves.length);
-      return;
-    }
-    if (!canMoveNow(game, view)) return;
-    if (sel >= 0 && sel !== sqIdx && tryMove(sel, sqIdx, true)) return;
-    const piece = game.s.b[sqIdx];
-    const isMine = Boolean(piece && isWhite(piece) === game.s.w);
-    if (!isMine) {
-      setSel(-1);
-      return;
-    }
-    const again = sel === sqIdx;
-    setSel(sqIdx);
-    const cellEl = cellRefs.current[flipped ? 63 - sqIdx : sqIdx];
-    const size = (cellEl?.offsetWidth || 56) * 1.18;
-    dragRef.current = {
-      fromSq: sqIdx,
-      again,
-      startX: e.clientX,
-      startY: e.clientY,
-      pointerId: e.pointerId,
-      started: false,
-      size,
-      piece,
-    };
-    boardRef.current?.setPointerCapture(e.pointerId);
-  };
+  /* Stable ref-backed pointer handlers so BoardGrid memoization holds */
+  const onBoardPointerDown = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (dragRef.current) return;
+      const target = (e.target as HTMLElement).closest(".gc-sq") as HTMLElement | null;
+      if (!target) return;
+      e.preventDefault();
+      const sqIdx = Number(target.dataset.sq);
+      const g = gameRef.current;
+      const v = viewRef.current;
+      if (v < g.moves.length) {
+        goView(g.moves.length);
+        return;
+      }
+      if (!canMoveNow(g, v)) return;
+      const curSel = selRef.current;
+      if (curSel >= 0 && curSel !== sqIdx && tryMove(curSel, sqIdx, true)) return;
+      const piece = g.s.b[sqIdx];
+      const isMine = Boolean(piece && isWhite(piece) === g.s.w);
+      if (!isMine) {
+        selRef.current = -1;
+        setSel(-1);
+        return;
+      }
+      const again = curSel === sqIdx;
+      selRef.current = sqIdx;
+      setSel(sqIdx);
+      const cellEl = cellRefs.current[flippedRef.current ? 63 - sqIdx : sqIdx];
+      const size = (cellEl?.offsetWidth || 56) * 1.18;
+      dragRef.current = {
+        fromSq: sqIdx,
+        again,
+        startX: e.clientX,
+        startY: e.clientY,
+        pointerId: e.pointerId,
+        started: false,
+        size,
+        piece,
+      };
+      try {
+        boardRef.current?.setPointerCapture(e.pointerId);
+      } catch {
+        /* ignore synthetic pointer events */
+      }
+    },
+    [canMoveNow, goView, tryMove],
+  );
 
-  const onBoardPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+  const onBoardPointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     const d = dragRef.current;
     if (!d || e.pointerId !== d.pointerId) return;
     if (!d.started) {
@@ -1158,25 +1569,58 @@ export default function GamuraChessPage({
       isTouch: e.pointerType === "touch",
       fromSq: d.fromSq,
     });
-  };
+  }, []);
 
-  const finishDrag = (e: React.PointerEvent<HTMLDivElement>, cancelled: boolean) => {
-    const d = dragRef.current;
-    if (!d || e.pointerId !== d.pointerId) return;
-    dragRef.current = null;
-    if (d.started) {
-      setDragVisual(null);
-      if (!cancelled) {
-        const el = document.elementFromPoint(e.clientX, e.clientY)?.closest(".gc-sq") as HTMLElement | null;
-        const targetSq = el ? Number(el.dataset.sq) : -1;
-        if (targetSq >= 0 && targetSq !== d.fromSq && canMoveNow()) {
-          tryMove(d.fromSq, targetSq, false);
+  const finishDrag = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>, cancelled: boolean) => {
+      const d = dragRef.current;
+      if (!d || e.pointerId !== d.pointerId) return;
+      dragRef.current = null;
+      if (d.started) {
+        setDragVisual(null);
+        if (!cancelled) {
+          const el = document
+            .elementFromPoint(e.clientX, e.clientY)
+            ?.closest(".gc-sq") as HTMLElement | null;
+          const targetSq = el ? Number(el.dataset.sq) : -1;
+          if (targetSq >= 0 && targetSq !== d.fromSq && canMoveNow()) {
+            tryMove(d.fromSq, targetSq, false);
+          }
         }
+        return;
       }
-      return;
-    }
-    if (d.again) setSel(-1);
-  };
+      if (d.again) {
+        selRef.current = -1;
+        setSel(-1);
+      }
+    },
+    [canMoveNow, tryMove],
+  );
+
+  const onBoardPointerUp = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => finishDrag(e, false),
+    [finishDrag],
+  );
+
+  const onBoardPointerCancel = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => finishDrag(e, true),
+    [finishDrag],
+  );
+
+  const onKeyboardSquareClick = useCallback(
+    (sqIdx: number) => {
+      const g = gameRef.current;
+      if (!canMoveNow(g, viewRef.current)) return;
+      const curSel = selRef.current;
+      if (curSel >= 0 && tryMove(curSel, sqIdx, true)) return;
+      const piece = g.s.b[sqIdx];
+      const own = Boolean(piece && isWhite(piece) === g.s.w);
+      const nextSel = own && curSel !== sqIdx ? sqIdx : -1;
+      selRef.current = nextSel;
+      setSel(nextSel);
+    },
+    [canMoveNow, tryMove],
+  );
 
   /* Sheet handle drag */
   const onSheetGrabDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -1184,7 +1628,11 @@ export default function GamuraChessPage({
     const el = sheetElRef.current;
     if (!el) return;
     sheetGrabRef.current = { y: e.clientY, h: el.offsetHeight, id: e.pointerId };
-    e.currentTarget.setPointerCapture(e.pointerId);
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      /* ignore */
+    }
   };
 
   const onSheetGrabMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -1227,12 +1675,59 @@ export default function GamuraChessPage({
   const boardTheme = BOARDS[save.board] || BOARDS[0];
   const displayPos = game.states[view] || game.s;
   const isLive = view === game.moves.length;
-  const selMoves = useMemo(
-    () => (sel >= 0 && isLive ? legalMoves(displayPos).filter((m) => m.f === sel) : []),
-    [displayPos, isLive, sel],
+
+  const selTargets = useMemo(() => {
+    const map = new Map<number, boolean>();
+    if (sel < 0 || !isLive) return map;
+    for (const m of legalMoves(displayPos)) {
+      if (m.f === sel) {
+        map.set(m.t, Boolean(displayPos.b[m.t] || m.e));
+      }
+    }
+    return map;
+  }, [displayPos, isLive, sel]);
+
+  const checkSq = useMemo(
+    () => (inCheck(displayPos) ? displayPos.b.indexOf(displayPos.w ? "K" : "k") : -1),
+    [displayPos],
   );
-  const lastMove = view > 0 ? game.moves[view - 1]?.m : null;
-  const checkSq = inCheck(displayPos) ? displayPos.b.indexOf(displayPos.w ? "K" : "k") : -1;
+
+  const playerSummaries = useMemo(() => {
+    const scoreOf = (s: "w" | "b") =>
+      displayPos.b.reduce(
+        (acc, p) => (p && (p < "a") === (s === "w") ? acc + (PIECE_VALUES[p.toLowerCase()] || 0) : acc),
+        0,
+      );
+    const whiteScore = scoreOf("w");
+    const blackScore = scoreOf("b");
+    const build = (side: "w" | "b") => {
+      const taken: string[] = [];
+      for (let i = 0; i < view; i++) {
+        const b = game.states[i];
+        if ((b.w ? "w" : "b") !== side) continue;
+        const mv = game.moves[i].m;
+        const p = mv.e ? (b.w ? "p" : "P") : b.b[mv.t];
+        if (p) taken.push(p);
+      }
+      const lead = side === "w" ? whiteScore - blackScore : blackScore - whiteScore;
+      const name =
+        game.mode === "ai"
+          ? side === game.me
+            ? "You"
+            : game.kind === "puzzle"
+              ? "Defender"
+              : `${BOTS[game.level][0]} bot`
+          : side === "w"
+            ? "White"
+            : "Black";
+      return { name, taken, lead };
+    };
+    return { w: build("w"), b: build("b") };
+  }, [displayPos, game.kind, game.level, game.me, game.mode, game.moves, game.states, view]);
+
+  const lastMove = view > 0 ? game.moves[view - 1]?.m || null : null;
+  const topSide: "w" | "b" = flipped ? "w" : "b";
+  const botSide: "w" | "b" = flipped ? "b" : "w";
 
   const chipLabel =
     game.kind === "career"
@@ -1258,81 +1753,6 @@ export default function GamuraChessPage({
               : inCheck(game.s)
                 ? `${turnLabel} is in check`
                 : `${turnLabel} to move`;
-
-  const renderPlayerCard = (side: "w" | "b") => {
-    void clockTick;
-    const scoreOf = (s: "w" | "b") =>
-      displayPos.b.reduce(
-        (acc, p) => (p && (p < "a") === (s === "w") ? acc + (PIECE_VALUES[p.toLowerCase()] || 0) : acc),
-        0,
-      );
-    const taken: string[] = [];
-    for (let i = 0; i < view; i++) {
-      const b = game.states[i];
-      if ((b.w ? "w" : "b") !== side) continue;
-      const mv = game.moves[i].m;
-      const p = mv.e ? (b.w ? "p" : "P") : b.b[mv.t];
-      if (p) taken.push(p);
-    }
-    const lead = scoreOf(side) - scoreOf(side === "w" ? "b" : "w");
-    const name =
-      game.mode === "ai"
-        ? side === game.me
-          ? "You"
-          : game.kind === "puzzle"
-            ? "Defender"
-            : `${BOTS[game.level][0]} bot`
-        : side === "w"
-          ? "White"
-          : "Black";
-    const active = !game.res && (game.s.w ? "w" : "b") === side;
-
-    return (
-      <div
-        className={`flex items-center gap-2.5 rounded-[18px] px-2 py-1.5 min-h-[50px] border transition-all backdrop-blur-md ${
-          active
-            ? "border-[#0a6cff] shadow-[0_0_0_1px_#0a6cff,0_6px_18px_rgba(10,108,255,0.2)]"
-            : "border-[var(--gc-line)]"
-        }`}
-        style={{ background: "var(--gc-glass)" }}
-      >
-        <div
-          className={`w-9 h-9 rounded-xl grid place-items-center font-extrabold text-sm text-white shrink-0 ${
-            side === "w"
-              ? "bg-gradient-to-br from-[#ffb340] to-[#e8590c]"
-              : "bg-gradient-to-br from-[#6b7cff] to-[#3b2fa8]"
-          }`}
-        >
-          {name[0]}
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="text-sm font-bold truncate leading-tight">{name}</div>
-          {(taken.length > 0 || lead > 0) && (
-            <div className="flex items-center h-4 overflow-hidden mt-0.5">
-              {taken.map((p, idx) => (
-                <span key={idx} className="w-4 h-4 -mr-1 shrink-0 inline-block">
-                  <PieceArt piece={p} setIndex={save.set} />
-                </span>
-              ))}
-              {lead > 0 && (
-                <span className="text-[11px] font-semibold text-[var(--gc-mute)] ml-2 tabular-nums">
-                  +{lead}
-                </span>
-              )}
-            </div>
-          )}
-        </div>
-        {game.mins > 0 && (
-          <div
-            className="font-mono font-bold text-[18px] rounded-[10px] px-2.5 py-0.5 tabular-nums shrink-0"
-            style={{ background: "var(--gc-fill)" }}
-          >
-            {formatClock(game.clock[side === "w" ? 0 : 1])}
-          </div>
-        )}
-      </div>
-    );
-  };
 
   const toggleTab = (next: Exclude<SheetTab, null>) => {
     setArmed(null);
@@ -1384,7 +1804,7 @@ export default function GamuraChessPage({
                 key={v}
                 type="button"
                 onClick={() => updatePref("mode", v)}
-                className={`rounded-[10px] py-2 text-[13px] font-semibold cursor-pointer transition-all ${
+                className={`rounded-[10px] py-2 text-[13px] font-semibold cursor-pointer transition-colors ${
                   p.mode === v ? "bg-[var(--gc-solid)] shadow-xs" : "text-[var(--gc-mute)]"
                 }`}
               >
@@ -1537,9 +1957,7 @@ export default function GamuraChessPage({
                   onClick={() => startCareerLevel(i + 1)}
                   aria-label={`Level ${i + 1}, ${lvl[3]}`}
                   className={`h-14 rounded-2xl flex flex-col items-center justify-center font-extrabold text-lg disabled:opacity-35 cursor-pointer transition-transform active:scale-95 tabular-nums ${
-                    isNext
-                      ? "bg-gradient-to-br from-[#ff9f0a] to-[#ff375f] text-white"
-                      : ""
+                    isNext ? "bg-gradient-to-br from-[#ff9f0a] to-[#ff375f] text-white" : ""
                   } ${isCur ? "ring-[3px] ring-[var(--gc-tint)]" : ""}`}
                   style={isNext ? undefined : { background: "var(--gc-fill)" }}
                 >
@@ -1634,7 +2052,7 @@ export default function GamuraChessPage({
                       key={idx}
                       type="button"
                       onClick={() => startPuzzleLevel(idx)}
-                      className={`h-13 rounded-2xl flex flex-col items-center justify-center font-extrabold text-base cursor-pointer tabular-nums ${
+                      className={`h-[52px] rounded-2xl flex flex-col items-center justify-center font-extrabold text-base cursor-pointer tabular-nums ${
                         game.kind === "puzzle" && game.puzzle === idx
                           ? "ring-[3px] ring-[var(--gc-tint)]"
                           : ""
@@ -1939,6 +2357,8 @@ export default function GamuraChessPage({
     return null;
   };
 
+  const evalLabel = formatEvalLabel(evalState.cp, isLive ? game.res : null);
+
   return (
     <div
       data-gc-theme={save.theme}
@@ -1976,123 +2396,46 @@ export default function GamuraChessPage({
         </defs>
       </svg>
 
-      {/* Main layout: stacked on portrait/mobile, crisp 2-column stage on landscape desktop */}
-      <div className="h-full w-full max-w-[640px] lg:max-w-[1140px] mx-auto px-4 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-center gap-2 lg:gap-6">
+      {/* Main layout: stacked on portrait/mobile, centered 2-column stage on desktop */}
+      <div className="h-full w-full max-w-[640px] lg:max-w-[1140px] mx-auto px-4 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-center gap-2 lg:gap-7">
         {/* Board column */}
         <div
           ref={stageRef}
-          className="order-2 lg:order-1 flex-1 min-h-0 min-w-0 w-full flex items-center justify-center lg:max-w-[calc(100vh-36px)] lg:h-full"
+          className="order-2 lg:order-1 flex-1 min-h-0 min-w-0 w-full flex items-center justify-center overflow-hidden lg:max-w-[calc(100dvh-32px)] lg:h-full"
         >
           <div
             ref={frameRef}
-            className="gc-frame p-2 rounded-[18px]"
+            className={`gc-frame p-2 rounded-[18px] ${shakeBoard ? "animate-gf-shake" : ""}`}
             style={{ "--gc-frame-color": boardTheme[3] } as React.CSSProperties}
           >
-            <div
-              ref={boardRef}
-              role="grid"
-              aria-label="Chess board"
+            <ChessBoardGrid
+              displayPos={displayPos}
+              boardTheme={boardTheme}
+              setIndex={save.set}
+              boardPx={boardPx}
+              flipped={flipped}
+              sel={sel}
+              checkSq={checkSq}
+              lastMove={lastMove}
+              hint={hint}
+              isLive={isLive}
+              showCoords={save.coords}
+              showDots={save.dots}
+              selTargets={selTargets}
+              dragFromSq={dragVisual ? dragVisual.fromSq : -1}
+              cellRefs={cellRefs}
+              boardRef={boardRef}
               onPointerDown={onBoardPointerDown}
               onPointerMove={onBoardPointerMove}
-              onPointerUp={(e) => finishDrag(e, false)}
-              onPointerCancel={(e) => finishDrag(e, true)}
-              className="grid grid-cols-8 grid-rows-8 rounded-[8px] overflow-hidden touch-none"
-              style={{ width: `${boardPx}px`, height: `${boardPx}px` }}
-            >
-              {Array.from({ length: 64 }).map((_, v) => {
-                const sqIdx = flipped ? 63 - v : v;
-                const piece = displayPos.b[sqIdx];
-                const r = v >> 3;
-                const f = v & 7;
-                const isDark = ((r + f) & 1) === 1;
-                const isLast = Boolean(lastMove && (lastMove.f === sqIdx || lastMove.t === sqIdx));
-                const isSel = sqIdx === sel;
-                const isCheckSq = sqIdx === checkSq;
-                const legalTarget = selMoves.find((m) => m.t === sqIdx);
-                const isHintSq = Boolean(
-                  hint && isLive && (hint.f === sqIdx || hint.t === sqIdx),
-                );
-                const name = squareName(sqIdx);
-                const isDragged = dragVisual?.fromSq === sqIdx;
-
-                let overlayCls = "";
-                if (isHintSq) overlayCls = "gc-sq-hint";
-                else if (isCheckSq) overlayCls = "gc-sq-check";
-                else if (legalTarget && save.dots) {
-                  overlayCls = piece || legalTarget.e ? "gc-sq-take" : "gc-sq-move";
-                }
-
-                return (
-                  <button
-                    key={v}
-                    ref={(el) => {
-                      cellRefs.current[v] = el;
-                    }}
-                    type="button"
-                    data-sq={sqIdx}
-                    aria-label={
-                      name +
-                      (piece
-                        ? ` ${piece < "a" ? "white" : "black"} ${PIECE_NAMES[piece.toLowerCase()]}`
-                        : "")
-                    }
-                    onClick={(e) => {
-                      if (e.detail !== 0 || !canMoveNow(game, view)) return;
-                      if (sel >= 0 && tryMove(sel, sqIdx, true)) return;
-                      const own = Boolean(piece && isWhite(piece) === game.s.w);
-                      setSel(own && sel !== sqIdx ? sqIdx : -1);
-                    }}
-                    className={`gc-sq relative min-w-0 min-h-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--gc-tint)] focus-visible:-outline-offset-2 ${overlayCls}`}
-                    style={{
-                      backgroundColor: isDark ? boardTheme[2] : boardTheme[1],
-                    }}
-                  >
-                    {isLast && (
-                      <span
-                        className="absolute inset-0 pointer-events-none"
-                        style={{ backgroundColor: "rgba(255, 214, 10, 0.34)" }}
-                      />
-                    )}
-                    {isSel && (
-                      <span
-                        className="absolute inset-0 pointer-events-none"
-                        style={{ backgroundColor: "rgba(255, 214, 10, 0.58)" }}
-                      />
-                    )}
-                    {piece && (
-                      <span
-                        className={`absolute inset-[4%] z-10 pointer-events-none gc-sq-piece ${
-                          isDragged ? "opacity-25" : ""
-                        }`}
-                      >
-                        <PieceArt piece={piece} setIndex={save.set} />
-                      </span>
-                    )}
-                    {save.coords && f === 0 && (
-                      <span
-                        className="absolute left-[3px] top-[1px] text-[10px] font-bold pointer-events-none z-20 opacity-85 leading-none"
-                        style={{ color: boardTheme[4] }}
-                      >
-                        {name[1]}
-                      </span>
-                    )}
-                    {save.coords && r === 7 && (
-                      <span
-                        className="absolute right-[3px] bottom-[1px] text-[10px] font-bold pointer-events-none z-20 opacity-85 leading-none"
-                        style={{ color: boardTheme[4] }}
-                      >
-                        {name[0]}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+              onPointerUp={onBoardPointerUp}
+              onPointerCancel={onBoardPointerCancel}
+              onKeyboardSquareClick={onKeyboardSquareClick}
+            />
           </div>
         </div>
 
         {/* Sidebar / Top & Bottom controls column */}
-        <div className="contents lg:flex lg:flex-col lg:justify-center lg:gap-2.5 lg:w-[370px] lg:shrink-0 lg:order-2">
+        <div className="contents lg:flex lg:flex-col lg:justify-center lg:gap-2.5 lg:w-[372px] lg:shrink-0 lg:order-2">
           {/* Header */}
           <header className="order-1 flex items-center gap-2.5 shrink-0">
             <button
@@ -2105,26 +2448,14 @@ export default function GamuraChessPage({
             >
               <ArrowLeft size={16} />
             </button>
-            <button
-              type="button"
-              onClick={onBackHome}
-              aria-label="Go to Gamura Home"
-              className="w-8 h-8 rounded-[9px] bg-white border border-black/10 overflow-hidden shrink-0 cursor-pointer shadow-xs"
-            >
-              <img
-                src={gamuraChessLogo}
-                alt="GAMURA Chess"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-contain"
-              />
-            </button>
+            <ChessLogoBadge onClick={onBackHome} />
             <h1 className="flex-1 min-w-0 text-[21px] font-extrabold tracking-tight truncate">
               GAMURA Chess
             </h1>
             <button
               type="button"
               onClick={() => toggleTab("play")}
-              className="rounded-full border border-[var(--gc-line)] px-3.5 py-1.5 text-[13px] font-bold whitespace-nowrap shrink-0 cursor-pointer"
+              className="rounded-full border border-[var(--gc-line)] px-3.5 py-1.5 text-[13px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition-opacity hover:opacity-85"
               style={{ background: "var(--gc-glass)" }}
             >
               {chipLabel}
@@ -2132,20 +2463,47 @@ export default function GamuraChessPage({
           </header>
 
           {/* Top opponent player card */}
-          <div className="order-1 lg:order-2 shrink-0">{renderPlayerCard(flipped ? "w" : "b")}</div>
+          <div className="order-1 lg:order-2 shrink-0">
+            <PlayerCard
+              name={playerSummaries[topSide].name}
+              side={topSide}
+              active={!game.res && (game.s.w ? "w" : "b") === topSide}
+              taken={playerSummaries[topSide].taken}
+              lead={playerSummaries[topSide].lead}
+              setIndex={save.set}
+              clockSec={clockSec[topSide === "w" ? 0 : 1]}
+              showClock={game.mins > 0}
+            />
+          </div>
 
           {/* Eval bar */}
           {showEvalBar && (
-            <div className="order-1 lg:order-3 h-1.5 rounded-full bg-[#2b2b31] overflow-hidden shrink-0">
+            <div
+              role="meter"
+              aria-label={`Position score ${evalLabel}`}
+              title={`Position score: ${evalLabel}`}
+              className="order-1 lg:order-3 h-1.5 rounded-full bg-[#2b2b31] overflow-hidden shrink-0"
+            >
               <div
                 className="h-full bg-[#f6f1e4] transition-all duration-500"
-                style={{ width: `${evalPct}%` }}
+                style={{ width: `${evalState.pct}%` }}
               />
             </div>
           )}
 
           {/* Bottom user player card */}
-          <div className="order-3 lg:order-4 shrink-0">{renderPlayerCard(flipped ? "b" : "w")}</div>
+          <div className="order-3 lg:order-4 shrink-0">
+            <PlayerCard
+              name={playerSummaries[botSide].name}
+              side={botSide}
+              active={!game.res && (game.s.w ? "w" : "b") === botSide}
+              taken={playerSummaries[botSide].taken}
+              lead={playerSummaries[botSide].lead}
+              setIndex={save.set}
+              clockSec={clockSec[botSide === "w" ? 0 : 1]}
+              showClock={game.mins > 0}
+            />
+          </div>
 
           {/* Status line */}
           <div
@@ -2302,7 +2660,9 @@ export default function GamuraChessPage({
             </button>
           </div>
         </div>
-        <div className="flex-1 min-h-0 overflow-y-auto px-4 pt-1 pb-6">{renderSheetBody()}</div>
+        <div className="flex-1 min-h-0 overflow-y-auto px-4 pt-1 pb-[max(24px,env(safe-area-inset-bottom))]">
+          {renderSheetBody()}
+        </div>
       </div>
 
       {/* Promotion Picker Modal */}
@@ -2339,6 +2699,7 @@ export default function GamuraChessPage({
               type="button"
               onClick={() => {
                 setPromoList(null);
+                selRef.current = -1;
                 setSel(-1);
               }}
               className="w-full min-h-[44px] rounded-[14px] font-semibold cursor-pointer"

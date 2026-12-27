@@ -420,15 +420,23 @@ export function evaluateResult(s: ChessPosition, keys: string[]): ChessResult | 
   return null;
 }
 
-export function moveToSan(s: ChessPosition, m: ChessMove): string {
+export function moveToSan(
+  s: ChessPosition,
+  m: ChessMove,
+  precomputedLegal?: ChessMove[],
+): string {
   const p = s.b[m.f].toUpperCase();
   const take = Boolean(m.e || s.b[m.t] !== "");
   let t: string;
   if (m.o) t = m.t > m.f ? "O-O" : "O-O-O";
   else if (p === "P") {
-    t = (take ? squareName(m.f)[0] + "x" : "") + squareName(m.t) + (m.p ? "=" + m.p.toUpperCase() : "");
+    t =
+      (take ? squareName(m.f)[0] + "x" : "") +
+      squareName(m.t) +
+      (m.p ? "=" + m.p.toUpperCase() : "");
   } else {
-    const rivals = legalMoves(s).filter(
+    const allLegal = precomputedLegal || legalMoves(s);
+    const rivals = allLegal.filter(
       (o) => o.t === m.t && o.f !== m.f && s.b[o.f] === s.b[m.f],
     );
     let d = "";

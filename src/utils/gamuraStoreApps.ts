@@ -1,5 +1,3 @@
-import gamuraChessLogo from "../assets/images/gamura_chess_logo_1798341678869.jpg";
-
 export type StoreIconKind =
   | "g-outline"
   | "orbit"
@@ -135,7 +133,10 @@ export const GAMURA_SENSE_LOGO_FALLBACK =
   "/assets/aistudio/icon-192_41a6cbcc.png";
 export const GAMURA_CAROM_LOGO_URL =
   "/assets/aistudio/IMG_20261223_204316_42ee0a95.png";
-export const GAMURA_CHESS_LOGO_URL = gamuraChessLogo;
+export const GAMURA_CHESS_LOGO_URL =
+  "/assets/aistudio/IMG_20261227_081519_1b0e6878.png";
+export const GAMURA_CHESS_LOGO_FALLBACK =
+  "https://lh3.googleusercontent.com/d/1E6-7GRYqg59Dop2aa5lkKqLeBdXRJ-Sp=w512";
 
 const driveLogo = (id: string) => ({
   logoUrl: `https://lh3.googleusercontent.com/d/${id}=w512`,
@@ -968,6 +969,7 @@ export const BUILTIN_STORE_APPS: StoreAppItem[] = [
     c2: "#0A6CFF",
     iconKind: "chess",
     logoUrl: GAMURA_CHESS_LOGO_URL,
+    logoFallbackUrl: GAMURA_CHESS_LOGO_FALLBACK,
     logoBg: "#FFFFFF",
     logoFit: "contain",
     rating: 0,
