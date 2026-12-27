@@ -1,3 +1,5 @@
+import gamuraChessLogo from "../assets/images/gamura_chess_logo_1798341678869.jpg";
+
 export type StoreIconKind =
   | "g-outline"
   | "orbit"
@@ -40,6 +42,7 @@ export type StoreIconKind =
   | "sense"
   | "loom"
   | "carom"
+  | "chess"
   | "letter";
 
 export interface StoreAppItem {
@@ -132,6 +135,7 @@ export const GAMURA_SENSE_LOGO_FALLBACK =
   "/assets/aistudio/icon-192_41a6cbcc.png";
 export const GAMURA_CAROM_LOGO_URL =
   "/assets/aistudio/IMG_20261223_204316_42ee0a95.png";
+export const GAMURA_CHESS_LOGO_URL = gamuraChessLogo;
 
 const driveLogo = (id: string) => ({
   logoUrl: `https://lh3.googleusercontent.com/d/${id}=w512`,
@@ -944,6 +948,26 @@ export const BUILTIN_STORE_APPS: StoreAppItem[] = [
     c2: "#D97706",
     iconKind: "carom",
     logoUrl: GAMURA_CAROM_LOGO_URL,
+    logoBg: "#FFFFFF",
+    logoFit: "contain",
+    rating: 0,
+    version: "1.0",
+    age: "3+",
+    dl: "0",
+    size: "Web · 1 MB",
+    isBuiltin: true,
+  },
+  {
+    id: "gamura-chess",
+    name: "GAMURA CHESS (GCG)",
+    cat: "Games",
+    tag: "Play chess vs 7 AI bots, 20 career levels, 30 mate puzzles & 2-player local mode",
+    desc: "Apple-style chess studio with a fast Web Worker AI engine (7 skill levels), 20-level career star ladder, 30 mate-in-1 and mate-in-2 puzzles, daily tasks, 8 handcrafted board themes, 6 piece sets including coin style, live chess clocks, move review, FEN import/export, and 2-player pass-and-play.",
+    url: "/chess",
+    c1: "#1D3A5C",
+    c2: "#0A6CFF",
+    iconKind: "chess",
+    logoUrl: GAMURA_CHESS_LOGO_URL,
     logoBg: "#FFFFFF",
     logoFit: "contain",
     rating: 0,

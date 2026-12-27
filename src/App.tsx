@@ -233,6 +233,7 @@ import GamuraKeyboardPage from "./components/GamuraKeyboardPage";
 import GamuraFeedbackPage from "./components/GamuraFeedbackPage";
 import GamuraSensePage from "./components/GamuraSensePage";
 import GamuraLoomPage from "./components/GamuraLoomPage";
+import GamuraChessPage from "./components/GamuraChessPage";
 import {
   UNIVERSE_APPS_EVENT,
   UNIVERSE_APPS_KEY,
@@ -9098,6 +9099,7 @@ export default function App() {
   | "gamura-keyboard"
   | "gamura-sense"
   | "gamura-loom"
+  | "gamura-chess"
   | "feedback"
   | "privacy"
   | "terms"
@@ -9192,6 +9194,9 @@ export default function App() {
     "gamura-loom",
     "loom",
     "gloom",
+    "chess",
+    "gamura-chess",
+    "gcg",
     "cgpic",
     "cg-pic",
     "claim",
@@ -9417,6 +9422,13 @@ export default function App() {
       lower === "gloom"
     ) {
       return { page: "gamura-loom", claimed: null, shortSlug: null, prefillHandle: "" };
+    }
+    if (
+      lower === "chess" ||
+      lower === "gamura-chess" ||
+      lower === "gcg"
+    ) {
+      return { page: "gamura-chess", claimed: null, shortSlug: null, prefillHandle: "" };
     }
     if (lower === "claim") return { page: "claim", claimed: null, shortSlug: null, prefillHandle: handleParam };
     if (lower === "privacy") return { page: "privacy", claimed: null, shortSlug: null, prefillHandle: "" };
@@ -14200,6 +14212,21 @@ ${targetContext}`;
   if (currentPage === "gamura-loom") {
     return (
       <GamuraLoomPage
+        onBackHome={() => {
+          window.history.pushState({}, "", "/");
+          setCurrentPage("home");
+        }}
+        onBackStore={() => {
+          window.history.pushState({}, "", "/launch");
+          setCurrentPage("launch");
+        }}
+      />
+    );
+  }
+
+  if (currentPage === "gamura-chess") {
+    return (
+      <GamuraChessPage
         onBackHome={() => {
           window.history.pushState({}, "", "/");
           setCurrentPage("home");
