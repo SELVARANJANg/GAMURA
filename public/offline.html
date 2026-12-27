@@ -1,115 +1,874 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Offline | GAMURA</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FBFBFD" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>No Internet Connection — GAMURA</title>
+  <link rel="icon" type="image/png" href="/gamura-g-mark.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background-color: #0f172a;
-      color: #f8fafc;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 1.5rem;
-      text-align: center;
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
-    .card {
-      max-width: 420px;
+
+    :root {
+      --bg: #FBFBFD;
+      --surface: #FFFFFF;
+      --surface-soft: #EBEDF0;
+      --surface-soft-hover: #E0E3E7;
+      --ink: #111113;
+      --ink-secondary: #5C5E64;
+      --ink-tertiary: #8A8D94;
+      --blue: #007AFF;
+      --blue-hover: #0066D6;
+      --blue-shadow: 0 10px 26px -10px rgba(0, 122, 255, 0.55);
+      --divider-light: rgba(255, 255, 255, 0.30);
+      --divider-dark: rgba(17, 17, 19, 0.14);
+      --hairline: rgba(17, 17, 19, 0.08);
+      --icon-shadow: 0 18px 40px -16px rgba(17, 17, 19, 0.18), 0 4px 12px -4px rgba(17, 17, 19, 0.08);
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      height: 100%;
       width: 100%;
-      background: rgba(30, 41, 59, 0.7);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 1.5rem;
-      padding: 2.5rem 1.75rem;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-      backdrop-filter: blur(16px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 1.25rem;
+      background:
+        radial-gradient(900px 640px at 50% 24%, #FFFFFF 0%, #F7F8FB 58%, #F2F3F7 100%);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
-    .logo-container {
-      width: 4rem;
-      height: 4rem;
-      border-radius: 1rem;
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.3);
+
+    body {
+      min-height: 100svh;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #10b981;
+      padding: max(28px, env(safe-area-inset-top)) 24px max(28px, env(safe-area-inset-bottom));
     }
-    .badge {
-      font-size: 0.65rem;
+
+    .screen {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      animation: fadeUp 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .screen.hidden {
+      display: none;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* App Icon Squircle + Wifi-Off Badge */
+    .icon-wrap {
+      position: relative;
+      width: 122px;
+      height: 122px;
+      margin-bottom: 18px;
+      user-select: none;
+    }
+
+    .icon-squircle {
+      width: 100%;
+      height: 100%;
+      border-radius: 28px;
+      background: #FFFFFF;
+      box-shadow: var(--icon-shadow);
+      border: 1px solid rgba(17, 17, 19, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 8px;
+    }
+
+    .icon-squircle img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .icon-fallback {
+      width: 72px;
+      height: 72px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 46px;
       font-weight: 800;
-      letter-spacing: 0.25em;
-      text-transform: uppercase;
-      color: #10b981;
-      background: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(16, 185, 129, 0.2);
-      padding: 0.35rem 0.75rem;
+      letter-spacing: -0.04em;
+      background: linear-gradient(135deg, #E11D48 0%, #2563EB 45%, #16A34A 75%, #EAB308 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .wifi-badge {
+      position: absolute;
+      right: -8px;
+      bottom: -8px;
+      width: 44px;
+      height: 44px;
       border-radius: 9999px;
+      background: #A0A4AB;
+      border: 4px solid #F9FAFC;
+      box-shadow: 0 6px 14px -6px rgba(17, 17, 19, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
     }
+
+    .wifi-badge svg {
+      width: 21px;
+      height: 21px;
+      display: block;
+    }
+
+    .brand {
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: 0.015em;
+      color: #0D0D10;
+      margin-bottom: 18px;
+    }
+
     h1 {
-      font-size: 1.35rem;
-      font-weight: 900;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
+      font-size: clamp(26px, 6.2vw, 31px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: #0D0D10;
+      margin-bottom: 10px;
+      text-wrap: balance;
     }
-    p {
-      color: #94a3b8;
-      font-size: 0.875rem;
-      line-height: 1.5;
+
+    .subtitle {
+      font-size: 16.5px;
+      font-weight: 400;
+      line-height: 1.42;
+      color: var(--ink-secondary);
+      max-width: 310px;
+      margin-bottom: 30px;
     }
+
+    .actions {
+      width: 100%;
+      max-width: 332px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
     .btn {
+      width: 100%;
+      height: 54px;
+      border-radius: 9999px;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      padding: 0 24px;
+      font-family: inherit;
+      font-size: 16.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), background-color 140ms ease, box-shadow 140ms ease, opacity 140ms ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:focus-visible {
+      outline: 3px solid rgba(0, 122, 255, 0.35);
+      outline-offset: 2px;
+    }
+
+    .btn:disabled {
+      opacity: 0.72;
+      cursor: wait;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #FFFFFF;
+      box-shadow: var(--blue-shadow);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--blue-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: #111113;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-soft-hover);
+    }
+
+    .btn-icon {
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .btn-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .btn-icon.spinning svg {
+      animation: spin 720ms linear infinite;
+    }
+
+    .btn-divider {
+      width: 1px;
+      height: 20px;
+      margin: 0 16px;
+      flex-shrink: 0;
+    }
+
+    .btn-primary .btn-divider {
+      background: var(--divider-light);
+    }
+
+    .btn-secondary .btn-divider {
+      background: var(--divider-dark);
+    }
+
+    .btn-label {
+      min-width: 0;
+      text-align: center;
+    }
+
+    .status-line {
+      min-height: 22px;
+      margin-top: 16px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink-tertiary);
+      transition: color 160ms ease, opacity 160ms ease;
+    }
+
+    .status-line.error {
+      color: #C2410C;
+    }
+
+    .status-line.success {
+      color: #15803D;
+    }
+
+    /* Fallback Built-In Apple-Style Offline Workspace (used only when SPA shell isn't cached yet) */
+    .workspace {
       width: 100%;
-      padding: 0.85rem 1.5rem;
-      background: #10b981;
-      color: #0f172a;
-      font-weight: 800;
-      font-size: 0.75rem;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      border: none;
-      border-radius: 0.75rem;
+      max-width: 680px;
+      text-align: left;
+      animation: fadeUp 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .workspace.hidden {
+      display: none;
+    }
+
+    .ws-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .ws-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ws-brand img {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      padding: 4px;
+      box-shadow: 0 4px 12px -4px rgba(17, 17, 19, 0.14);
+      object-fit: contain;
+    }
+
+    .ws-brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .ws-brand-sub {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    .ws-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ws-chip-btn {
+      height: 38px;
+      padding: 0 15px;
+      border-radius: 9999px;
+      border: 1px solid var(--hairline);
+      background: #FFFFFF;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s ease;
+      white-space: nowrap;
+      transition: background-color 140ms ease, transform 140ms ease;
+    }
+
+    .ws-chip-btn.primary {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #FFFFFF;
+    }
+
+    .ws-chip-btn:active {
+      transform: scale(0.97);
+    }
+
+    .ws-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .ws-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .ws-card-wide {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .ws-card {
+      background: #FFFFFF;
+      border-radius: 22px;
+      border: 1px solid var(--hairline);
+      padding: 20px;
+      box-shadow: 0 12px 30px -20px rgba(17, 17, 19, 0.2);
+    }
+
+    .ws-card h2 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+
+    .ws-card-note {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      margin-bottom: 14px;
+    }
+
+    .calc-display {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #F4F5F8;
+      text-align: right;
+      font-size: 26px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-bottom: 10px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .calc-keys {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .calc-key {
+      height: 44px;
+      border-radius: 12px;
+      border: none;
+      background: #F2F3F6;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 120ms ease, transform 120ms ease;
+    }
+
+    .calc-key:active {
+      transform: scale(0.95);
+    }
+
+    .calc-key.op {
+      background: #E7F1FF;
+      color: #0066D6;
+    }
+
+    .calc-key.eq {
+      background: var(--blue);
+      color: #FFFFFF;
+    }
+
+    .calc-key.wide {
+      grid-column: span 2;
+    }
+
+    .notes-area {
+      width: 100%;
+      min-height: 224px;
+      resize: vertical;
+      border-radius: 14px;
+      border: 1px solid var(--hairline);
+      background: #F8F9FB;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.5;
+      padding: 12px 14px;
+      outline: none;
+    }
+
+    .notes-area:focus {
+      border-color: rgba(0, 122, 255, 0.45);
+      background: #FFFFFF;
+    }
+
+    .notes-meta {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--ink-tertiary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .route-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .route-link {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--hairline);
+      background: #F5F6F9;
+      color: var(--ink);
       text-decoration: none;
-      box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+      font-size: 13.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      transition: background-color 140ms ease;
     }
-    .btn:hover {
-      background: #34d399;
-      transform: translateY(-1px);
+
+    .route-link:hover {
+      background: #E9EBEF;
     }
-    .btn:active {
-      transform: translateY(0);
+
+    .ws-empty {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .screen, .workspace, .btn-icon.spinning svg {
+        animation: none !important;
+      }
+      .btn {
+        transition: none !important;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="logo-container">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="1" y1="1" x2="23" y2="23"></line>
-        <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
-        <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path>
-        <path d="M10.71 5.05A16 16 0 0 1 22.56 9"></path>
-        <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path>
-        <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
-        <line x1="12" y1="20" x2="12.01" y2="20"></line>
-      </svg>
+  <!-- Primary Apple-Style Offline Screen -->
+  <main id="offlineScreen" class="screen" aria-labelledby="offlineTitle">
+    <div class="icon-wrap" aria-hidden="true">
+      <div class="icon-squircle">
+        <img
+          id="gamuraLogo"
+          src="/gamura-g-mark.png"
+          alt="GAMURA"
+          onerror="this.style.display='none';document.getElementById('gamuraFallback').style.display='flex';"
+        />
+        <span id="gamuraFallback" class="icon-fallback">G</span>
+      </div>
+      <div class="wifi-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h.01" />
+          <path d="M8.5 16.429a5 5 0 0 1 7 0" />
+          <path d="M5 12.859a10 10 0 0 1 5.17-2.69" />
+          <path d="M19 12.859a10 10 0 0 0-2.007-1.523" />
+          <path d="M2 8.82a15 15 0 0 1 4.177-2.643" />
+          <path d="M22 8.82a15 15 0 0 0-11.288-3.764" />
+          <line x1="2" y1="2" x2="22" y2="22" />
+        </svg>
+      </div>
     </div>
-    <div class="badge">Offline Segment</div>
-    <h1>Connection Paused</h1>
-    <p>Gamura is currently unable to reach the neural uplink. Check your connection or reconnect once your device is back online.</p>
-    <button class="btn" onclick="window.location.reload()">Reconnect Uplink</button>
-  </div>
+
+    <div class="brand">GAMURA</div>
+    <h1 id="offlineTitle">No Internet Connection</h1>
+    <p class="subtitle">Gamura is currently offline. Check your connection and try again.</p>
+
+    <div class="actions">
+      <button id="retryBtn" class="btn btn-primary" type="button">
+        <span class="btn-icon" id="retryIcon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <polyline points="21 3 21 9 15 9" />
+          </svg>
+        </span>
+        <span class="btn-divider" aria-hidden="true"></span>
+        <span class="btn-label" id="retryLabel">Retry</span>
+      </button>
+
+      <button id="offlineModeBtn" class="btn btn-secondary" type="button">
+        <span class="btn-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M21.9 14.3 14.5 9.8V4.6a2.5 2.5 0 0 0-5 0v5.2l-7.4 4.5a.9.9 0 0 0-.4.8v1.6c0 .4.4.7.8.6l7-2.2v4.3l-2.3 1.7a.7.7 0 0 0-.3.6v.9c0 .3.3.6.7.5l4.4-1.2 4.4 1.2c.4.1.7-.2.7-.5v-.9c0-.2-.1-.4-.3-.6l-2.3-1.7v-4.3l7 2.2c.4.1.8-.2.8-.6v-1.6c0-.3-.1-.6-.4-.8Z" />
+          </svg>
+        </span>
+        <span class="btn-divider" aria-hidden="true"></span>
+        <span class="btn-label">Enter in Offline Mode</span>
+      </button>
+    </div>
+
+    <div id="statusLine" class="status-line" role="status" aria-live="polite"></div>
+  </main>
+
+  <!-- Built-In Offline Workspace (instant fallback if full app cache isn't available yet) -->
+  <section id="offlineWorkspace" class="workspace hidden" aria-label="GAMURA Offline Workspace">
+    <header class="ws-header">
+      <div class="ws-brand">
+        <img src="/gamura-g-mark.png" alt="GAMURA" onerror="this.style.display='none'" />
+        <div>
+          <div class="ws-brand-title">GAMURA Offline</div>
+          <div class="ws-brand-sub">Working locally on this device</div>
+        </div>
+      </div>
+      <div class="ws-actions">
+        <button id="wsBackBtn" class="ws-chip-btn" type="button">Back</button>
+        <button id="wsRetryBtn" class="ws-chip-btn primary" type="button">Retry</button>
+      </div>
+    </header>
+
+    <div class="ws-grid">
+      <div class="ws-card">
+        <h2>Calculator</h2>
+        <p class="ws-card-note">Works anytime without internet</p>
+        <div id="calcDisplay" class="calc-display">0</div>
+        <div class="calc-keys" id="calcKeys">
+          <button class="calc-key op" data-k="C" type="button">C</button>
+          <button class="calc-key op" data-k="BS" type="button">⌫</button>
+          <button class="calc-key op" data-k="%" type="button">%</button>
+          <button class="calc-key op" data-k="/" type="button">÷</button>
+          <button class="calc-key" data-k="7" type="button">7</button>
+          <button class="calc-key" data-k="8" type="button">8</button>
+          <button class="calc-key" data-k="9" type="button">9</button>
+          <button class="calc-key op" data-k="*" type="button">×</button>
+          <button class="calc-key" data-k="4" type="button">4</button>
+          <button class="calc-key" data-k="5" type="button">5</button>
+          <button class="calc-key" data-k="6" type="button">6</button>
+          <button class="calc-key op" data-k="-" type="button">−</button>
+          <button class="calc-key" data-k="1" type="button">1</button>
+          <button class="calc-key" data-k="2" type="button">2</button>
+          <button class="calc-key" data-k="3" type="button">3</button>
+          <button class="calc-key op" data-k="+" type="button">+</button>
+          <button class="calc-key wide" data-k="0" type="button">0</button>
+          <button class="calc-key" data-k="." type="button">.</button>
+          <button class="calc-key eq" data-k="=" type="button">=</button>
+        </div>
+      </div>
+
+      <div class="ws-card">
+        <h2>Quick Notes</h2>
+        <p class="ws-card-note">Saved automatically on your device</p>
+        <textarea id="notesArea" class="notes-area" placeholder="Write a note, reminder, or idea while offline..."></textarea>
+        <div class="notes-meta">
+          <span id="notesSaved">Ready</span>
+          <span id="notesCount">0 chars</span>
+        </div>
+      </div>
+
+      <div class="ws-card ws-card-wide">
+        <h2>Offline App Shell</h2>
+        <p id="cacheStatusText" class="ws-empty">Checking cached GAMURA apps on this device...</p>
+        <div id="routeLinks" class="route-links" style="margin-top: 12px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      var offlineScreen = document.getElementById("offlineScreen");
+      var offlineWorkspace = document.getElementById("offlineWorkspace");
+      var retryBtn = document.getElementById("retryBtn");
+      var retryIcon = document.getElementById("retryIcon");
+      var retryLabel = document.getElementById("retryLabel");
+      var offlineModeBtn = document.getElementById("offlineModeBtn");
+      var statusLine = document.getElementById("statusLine");
+      var wsBackBtn = document.getElementById("wsBackBtn");
+      var wsRetryBtn = document.getElementById("wsRetryBtn");
+      var cacheStatusText = document.getElementById("cacheStatusText");
+      var routeLinks = document.getElementById("routeLinks");
+
+      var OFFLINE_FLAG = "gamura_offline_mode";
+      var NOTE_KEY = "gamura_offline_note_v1";
+
+      function setStatus(text, tone) {
+        statusLine.textContent = text || "";
+        statusLine.className = "status-line" + (tone ? " " + tone : "");
+      }
+
+      function checkOnlineReal() {
+        var url = "/manifest.json?_probe=" + Date.now();
+        var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        var timer = controller ? setTimeout(function () { controller.abort(); }, 3500) : null;
+        return fetch(url, {
+          method: "GET",
+          cache: "no-store",
+          headers: { "x-gamura-probe": "1" },
+          signal: controller ? controller.signal : undefined
+        })
+          .then(function (res) {
+            if (timer) clearTimeout(timer);
+            return res && res.ok;
+          })
+          .catch(function () {
+            if (timer) clearTimeout(timer);
+            return false;
+          });
+      }
+
+      function handleRetry() {
+        retryBtn.disabled = true;
+        wsRetryBtn.disabled = true;
+        retryIcon.classList.add("spinning");
+        retryLabel.textContent = "Checking...";
+        setStatus("Checking connection...", "");
+
+        checkOnlineReal().then(function (online) {
+          if (online) {
+            try { localStorage.removeItem(OFFLINE_FLAG); } catch (e) {}
+            setStatus("Back online. Opening GAMURA...", "success");
+            var cleanPath = window.location.pathname === "/offline.html" ? "/" : window.location.pathname;
+            window.location.replace(cleanPath);
+          } else {
+            retryBtn.disabled = false;
+            wsRetryBtn.disabled = false;
+            retryIcon.classList.remove("spinning");
+            retryLabel.textContent = "Retry";
+            setStatus("Still offline. You can continue in Offline Mode.", "error");
+          }
+        });
+      }
+
+      function findCachedShell() {
+        if (!("caches" in window)) return Promise.resolve(false);
+        return caches.keys().then(function (keys) {
+          return Promise.all(keys.map(function (k) {
+            return caches.open(k).then(function (c) {
+              return c.match("/", { ignoreSearch: true }).then(function (r) {
+                return !!r;
+              });
+            });
+          })).then(function (results) {
+            return results.some(Boolean);
+          });
+        }).catch(function () {
+          return false;
+        });
+      }
+
+      function openBuiltInWorkspace() {
+        offlineScreen.classList.add("hidden");
+        offlineWorkspace.classList.remove("hidden");
+        updateCacheLinks();
+      }
+
+      function updateCacheLinks() {
+        findCachedShell().then(function (hasShell) {
+          routeLinks.innerHTML = "";
+          if (hasShell) {
+            cacheStatusText.textContent = "Full GAMURA workspace is cached on this device. Open any app below:";
+            var apps = [
+              { label: "Home", href: "/?offline=1" },
+              { label: "Launch Store", href: "/launch?offline=1" },
+              { label: "GAMURA Chess", href: "/chess?offline=1" },
+              { label: "Calculator", href: "/calculator?offline=1" },
+              { label: "Keyboard", href: "/gkeyboard?offline=1" },
+              { label: "Lifeline", href: "/glifeline?offline=1" },
+              { label: "Sense", href: "/gsense?offline=1" },
+              { label: "Loom", href: "/gloom?offline=1" }
+            ];
+            apps.forEach(function (a) {
+              var el = document.createElement("a");
+              el.className = "route-link";
+              el.href = a.href;
+              el.textContent = a.label;
+              routeLinks.appendChild(el);
+            });
+          } else {
+            cacheStatusText.textContent = "Visit GAMURA once while connected to cache all apps and games for full offline launch. Your Calculator and Quick Notes below work right away.";
+          }
+        });
+      }
+
+      function enterOfflineMode() {
+        try { localStorage.setItem(OFFLINE_FLAG, "1"); } catch (e) {}
+        setStatus("Opening Offline Mode...", "");
+        findCachedShell().then(function (hasShell) {
+          if (hasShell) {
+            var target = window.location.pathname === "/offline.html" ? "/" : window.location.pathname;
+            window.location.href = target + (target.indexOf("?") === -1 ? "?offline=1" : "&offline=1");
+          } else {
+            setStatus("", "");
+            openBuiltInWorkspace();
+          }
+        });
+      }
+
+      retryBtn.addEventListener("click", handleRetry);
+      wsRetryBtn.addEventListener("click", handleRetry);
+      offlineModeBtn.addEventListener("click", enterOfflineMode);
+      wsBackBtn.addEventListener("click", function () {
+        offlineWorkspace.classList.add("hidden");
+        offlineScreen.classList.remove("hidden");
+      });
+
+      window.addEventListener("online", function () {
+        handleRetry();
+      });
+
+      // Calculator logic (safe token parser — no eval)
+      var calcDisplay = document.getElementById("calcDisplay");
+      var calcExpr = "";
+      function evalExpr(expr) {
+        var tokens = expr.match(/(\d+\.?\d*|\.\d+|[+\-*/%])/g);
+        if (!tokens || !tokens.length) return "0";
+        var vals = [];
+        var ops = [];
+        function prec(op) { return (op === "+" || op === "-") ? 1 : 2; }
+        function apply() {
+          var b = vals.pop();
+          var a = vals.pop();
+          var op = ops.pop();
+          if (a === undefined || b === undefined) return;
+          if (op === "+") vals.push(a + b);
+          else if (op === "-") vals.push(a - b);
+          else if (op === "*") vals.push(a * b);
+          else if (op === "/") vals.push(b === 0 ? NaN : a / b);
+          else if (op === "%") vals.push(a % b);
+        }
+        for (var i = 0; i < tokens.length; i++) {
+          var t = tokens[i];
+          if (/^[+\-*/%]$/.test(t)) {
+            if (i === 0 && t === "-") { vals.push(0); }
+            while (ops.length && prec(ops[ops.length - 1]) >= prec(t)) apply();
+            ops.push(t);
+          } else {
+            vals.push(parseFloat(t));
+          }
+        }
+        while (ops.length) apply();
+        var res = vals[0];
+        if (!isFinite(res)) return "Error";
+        return String(Math.round(res * 1e10) / 1e10);
+      }
+
+      document.getElementById("calcKeys").addEventListener("click", function (ev) {
+        var btn = ev.target.closest("button[data-k]");
+        if (!btn) return;
+        var k = btn.getAttribute("data-k");
+        if (k === "C") {
+          calcExpr = "";
+          calcDisplay.textContent = "0";
+        } else if (k === "BS") {
+          calcExpr = calcExpr.slice(0, -1);
+          calcDisplay.textContent = calcExpr || "0";
+        } else if (k === "=") {
+          var out = evalExpr(calcExpr);
+          calcExpr = out === "Error" ? "" : out;
+          calcDisplay.textContent = out;
+        } else {
+          if (/^[+\-*/%]$/.test(k) && /[+\-*/%]$/.test(calcExpr)) {
+            calcExpr = calcExpr.slice(0, -1) + k;
+          } else {
+            calcExpr += k;
+          }
+          calcDisplay.textContent = calcExpr
+            .replace(/\*/g, "×")
+            .replace(/\//g, "÷")
+            .replace(/-/g, "−");
+        }
+      });
+
+      // Local Quick Notes logic
+      var notesArea = document.getElementById("notesArea");
+      var notesSaved = document.getElementById("notesSaved");
+      var notesCount = document.getElementById("notesCount");
+      try {
+        var existing = localStorage.getItem(NOTE_KEY) || "";
+        notesArea.value = existing;
+        notesCount.textContent = existing.length + " chars";
+      } catch (e) {}
+      notesArea.addEventListener("input", function () {
+        var v = notesArea.value;
+        notesCount.textContent = v.length + " chars";
+        try {
+          localStorage.setItem(NOTE_KEY, v);
+          notesSaved.textContent = "Saved locally";
+        } catch (e) {
+          notesSaved.textContent = "Memory only";
+        }
+      });
+    })();
+  </script>
 </body>
 </html>

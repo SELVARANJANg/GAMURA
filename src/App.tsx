@@ -169,6 +169,7 @@ import {
 } from "recharts";
 import { GamuraOverview } from "./components/GamuraOverview";
 import { SafeImage } from "./components/SafeImage";
+import { OfflineManager } from "./components/OfflineManager";
 import {
   PortfolioBuilderView,
   generatePortfolioHTML,
@@ -14855,6 +14856,7 @@ ${targetContext}`;
   return (
     <>
       {activePageView}
+      <OfflineManager />
       <GamuraLicenseGate
         currentPage={currentPage}
         authUser={currentUser}

@@ -1,35 +1,207 @@
-const CACHE = "gamura-v2"; // BUMP this on every release
-const OFFLINE = "/offline.html";
+const CACHE = "gamura-v3";
+const SHELL_KEY = "/";
+const OFFLINE_URL = "/offline.html";
+const PRECACHE_ASSETS = [
+  OFFLINE_URL,
+  "/manifest.json",
+  "/gamura-g-mark.png",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png",
+  "/apple-touch-icon.png",
+  "/favicon.svg",
+  SHELL_KEY,
+];
 
-self.addEventListener("install", (e) => {
-  e.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll([OFFLINE, "/manifest.json"]))
+function shouldBypass(url, req) {
+  if (req.method !== "GET") return true;
+  if (url.protocol !== "http:" && url.protocol !== "https:") return true;
+  // Real connectivity probe must always hit the network directly
+  if (url.searchParams.has("_probe") || req.headers.get("x-gamura-probe") === "1") {
+    return true;
+  }
+  // Never cache API routes, auth, or live cloud database streams
+  if (url.pathname.startsWith("/api/")) return true;
+  const host = url.hostname;
+  if (
+    host.includes("firestore.googleapis.com") ||
+    host.includes("identitytoolkit.googleapis.com") ||
+    host.includes("securetoken.googleapis.com") ||
+    host.includes("firebaseio.com") ||
+    host.includes("firebaseinstallations.googleapis.com") ||
+    host.includes("google-analytics.com") ||
+    host.includes("js.puter.com")
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function safeCachePut(cache, key, res) {
+  if (!res || !res.ok || res.status !== 200 || res.type === "opaque") return Promise.resolve();
+  return cache.put(key, res.clone()).catch(() => {});
+}
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE).then(async (cache) => {
+      await Promise.allSettled(
+        PRECACHE_ASSETS.map(async (assetUrl) => {
+          try {
+            const res = await fetch(assetUrl, { cache: "no-cache" });
+            if (res && res.ok) {
+              await cache.put(assetUrl, res);
+            }
+          } catch {
+            // Skip unreachable asset so install still completes
+          }
+        })
+      );
+    })
   );
   self.skipWaiting();
 });
 
-self.addEventListener("activate", (e) => {
-  e.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
-    )
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
+      )
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-self.addEventListener("fetch", (e) => {
-  if (e.request.method !== "GET") return;
-  if (e.request.mode === "navigate") {
-    e.respondWith(fetch(e.request).catch(() => caches.match(OFFLINE)));
+self.addEventListener("message", (event) => {
+  const data = event.data;
+  if (!data || typeof data !== "object") return;
+  if (data.type === "SKIP_WAITING") {
+    self.skipWaiting();
     return;
   }
-  e.respondWith(
-    fetch(e.request)
-      .then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(e.request, copy));
-        return res;
+  if (data.type === "CACHE_APP_SHELL" && Array.isArray(data.urls)) {
+    event.waitUntil(
+      caches.open(CACHE).then(async (cache) => {
+        const seen = new Set();
+        const batch = data.urls
+          .filter((u) => typeof u === "string" && u.length > 0 && !seen.has(u) && seen.add(u))
+          .slice(0, 80);
+        await Promise.allSettled(
+          batch.map(async (rawUrl) => {
+            try {
+              const parsed = new URL(rawUrl, self.location.origin);
+              if (parsed.origin !== self.location.origin) return;
+              if (parsed.pathname.startsWith("/api/")) return;
+              if (await cache.match(parsed.href)) return;
+              const res = await fetch(parsed.href, { credentials: "same-origin" });
+              await safeCachePut(cache, parsed.href, res);
+            } catch {
+              // Ignore individual warmup errors
+            }
+          })
+        );
       })
-      .catch(() => caches.match(e.request))
-  );
+    );
+  }
+});
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  let url;
+  try {
+    url = new URL(req.url);
+  } catch {
+    return;
+  }
+
+  if (shouldBypass(url, req)) return;
+
+  // Navigation requests (full page loads & reloads)
+  if (req.mode === "navigate") {
+    const wantsOfflineApp = url.searchParams.get("offline") === "1";
+
+    if (wantsOfflineApp) {
+      // Explicit "Enter in Offline Mode": serve cached full app shell immediately
+      event.respondWith(
+        caches.open(CACHE).then(async (cache) => {
+          const cachedShell =
+            (await cache.match(SHELL_KEY, { ignoreSearch: true })) ||
+            (await cache.match(req, { ignoreSearch: true }));
+          if (cachedShell) return cachedShell;
+          try {
+            const netRes = await fetch(req);
+            await safeCachePut(cache, SHELL_KEY, netRes);
+            return netRes;
+          } catch {
+            return (await cache.match(OFFLINE_URL)) || Response.error();
+          }
+        })
+      );
+      return;
+    }
+
+    // Standard navigation: network first, update cached shell, fallback to Apple-style offline.html
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok && res.headers.get("content-type")?.includes("text/html")) {
+            caches.open(CACHE).then((cache) => safeCachePut(cache, SHELL_KEY, res));
+          }
+          return res;
+        })
+        .catch(async () => {
+          const cache = await caches.open(CACHE);
+          return (
+            (await cache.match(OFFLINE_URL)) ||
+            (await cache.match(SHELL_KEY, { ignoreSearch: true })) ||
+            Response.error()
+          );
+        })
+    );
+    return;
+  }
+
+  // Google Fonts: Cache-first for smooth offline typography
+  if (
+    url.hostname === "fonts.googleapis.com" ||
+    url.hostname === "fonts.gstatic.com"
+  ) {
+    event.respondWith(
+      caches.open(CACHE).then(async (cache) => {
+        const cached = await cache.match(req);
+        if (cached) return cached;
+        try {
+          const res = await fetch(req);
+          if (res && (res.ok || res.type === "opaque")) {
+            cache.put(req, res.clone()).catch(() => {});
+          }
+          return res;
+        } catch {
+          return cached || Response.error();
+        }
+      })
+    );
+    return;
+  }
+
+  // Same-origin static assets & JS/CSS chunks: network-first with cache fallback
+  if (url.origin === self.location.origin) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            caches.open(CACHE).then((cache) => safeCachePut(cache, req, res));
+          }
+          return res;
+        })
+        .catch(async () => {
+          const cache = await caches.open(CACHE);
+          return (
+            (await cache.match(req)) ||
+            (await cache.match(req, { ignoreSearch: true })) ||
+            Response.error()
+          );
+        })
+    );
+  }
 });
