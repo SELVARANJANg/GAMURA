@@ -525,6 +525,25 @@ export default function StoreAppGlyph({
             <rect x="9" y="27.5" width="18" height="3.8" rx="1.6" fill="currentColor" />
           </svg>
         );
+      case "bottle":
+        return (
+          <svg
+            width={iconPx}
+            height={iconPx}
+            viewBox="0 0 36 36"
+            fill="none"
+          >
+            <circle cx="18" cy="19" r="10.5" stroke="#FBBF24" strokeWidth="2.2" />
+            <path
+              d="M15.6 7h4.8v4.2l2.8 4.1V27a2 2 0 0 1-2 2h-6.4a2 2 0 0 1-2-2V15.3l2.8-4.1V7Z"
+              fill="#34D399"
+            />
+            <rect x="13" y="18.5" width="10" height="4.8" rx="0.8" fill="#FFFFFF" />
+            <line x1="18" y1="29.5" x2="18" y2="32.5" stroke="#F59E0B" strokeWidth="2.2" strokeLinecap="round" />
+            <line x1="4.5" y1="19" x2="8" y2="19" stroke="#F59E0B" strokeWidth="2.2" strokeLinecap="round" />
+            <line x1="28" y1="19" x2="31.5" y2="19" stroke="#F59E0B" strokeWidth="2.2" strokeLinecap="round" />
+          </svg>
+        );
       default:
         return (
           <span className="font-bold text-white leading-none">

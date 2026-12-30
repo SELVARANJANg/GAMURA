@@ -235,6 +235,7 @@ import GamuraFeedbackPage from "./components/GamuraFeedbackPage";
 import GamuraSensePage from "./components/GamuraSensePage";
 import GamuraLoomPage from "./components/GamuraLoomPage";
 import GamuraChessPage from "./components/GamuraChessPage";
+import GamuraBottleShooterPage from "./components/GamuraBottleShooterPage";
 import {
   UNIVERSE_APPS_EVENT,
   UNIVERSE_APPS_KEY,
@@ -9101,6 +9102,7 @@ export default function App() {
   | "gamura-sense"
   | "gamura-loom"
   | "gamura-chess"
+  | "gamura-bottle-shooter"
   | "feedback"
   | "privacy"
   | "terms"
@@ -9198,6 +9200,11 @@ export default function App() {
     "chess",
     "gamura-chess",
     "gcg",
+    "gbs",
+    "bottle-shooter",
+    "bottleshooter",
+    "gamura-bottle-shooter",
+    "bottle shooter",
     "cgpic",
     "cg-pic",
     "claim",
@@ -9430,6 +9437,20 @@ export default function App() {
       lower === "gcg"
     ) {
       return { page: "gamura-chess", claimed: null, shortSlug: null, prefillHandle: "" };
+    }
+    let normalizedLower = lower;
+    try {
+      normalizedLower = decodeURIComponent(lower).trim().replace(/\s+/g, "-");
+    } catch {
+      // Keep raw lowercase path if malformed percent-encoding
+    }
+    if (
+      normalizedLower === "gbs" ||
+      normalizedLower === "bottle-shooter" ||
+      normalizedLower === "bottleshooter" ||
+      normalizedLower === "gamura-bottle-shooter"
+    ) {
+      return { page: "gamura-bottle-shooter", claimed: null, shortSlug: null, prefillHandle: "" };
     }
     if (lower === "claim") return { page: "claim", claimed: null, shortSlug: null, prefillHandle: handleParam };
     if (lower === "privacy") return { page: "privacy", claimed: null, shortSlug: null, prefillHandle: "" };
@@ -14228,6 +14249,21 @@ ${targetContext}`;
   if (currentPage === "gamura-chess") {
     return (
       <GamuraChessPage
+        onBackHome={() => {
+          window.history.pushState({}, "", "/");
+          setCurrentPage("home");
+        }}
+        onBackStore={() => {
+          window.history.pushState({}, "", "/launch");
+          setCurrentPage("launch");
+        }}
+      />
+    );
+  }
+
+  if (currentPage === "gamura-bottle-shooter") {
+    return (
+      <GamuraBottleShooterPage
         onBackHome={() => {
           window.history.pushState({}, "", "/");
           setCurrentPage("home");

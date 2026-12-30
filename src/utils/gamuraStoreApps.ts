@@ -41,6 +41,7 @@ export type StoreIconKind =
   | "loom"
   | "carom"
   | "chess"
+  | "bottle"
   | "letter";
 
 export interface StoreAppItem {
@@ -137,6 +138,8 @@ export const GAMURA_CHESS_LOGO_URL =
   "/assets/aistudio/IMG_20261227_081519_1b0e6878.png";
 export const GAMURA_CHESS_LOGO_FALLBACK =
   "https://lh3.googleusercontent.com/d/1E6-7GRYqg59Dop2aa5lkKqLeBdXRJ-Sp=w512";
+export const GAMURA_BOTTLE_SHOOTER_LOGO_URL =
+  "/gamura-bottle-shooter-logo.png";
 
 const driveLogo = (id: string) => ({
   logoUrl: `https://lh3.googleusercontent.com/d/${id}=w512`,
@@ -977,6 +980,26 @@ export const BUILTIN_STORE_APPS: StoreAppItem[] = [
     age: "3+",
     dl: "0",
     size: "Web · 1 MB",
+    isBuiltin: true,
+  },
+  {
+    id: "gamura-bottle-shooter",
+    name: "GAMURA Bottle Shooter (GBS)",
+    cat: "Games",
+    tag: "3D bottle shooting arcade with 150 levels, 11 tools, 9 modes & local saves",
+    desc: "Fast WebGL2 bottle shooter featuring 150 levels across 15 chapters and 6 arenas, 11 unlockable tools from slingshot to sniper and plasma, 12 equipment power-ups, 9 game modes including survival, boss rush, 2-player pass-and-play, clay shoot, and shooting ranges, with offline support and automatic local progress saving.",
+    url: "/bottle-shooter",
+    c1: "#3B379D",
+    c2: "#141019",
+    iconKind: "bottle",
+    logoUrl: GAMURA_BOTTLE_SHOOTER_LOGO_URL,
+    logoBg: "#141019",
+    logoFit: "cover",
+    rating: 0,
+    version: "1.0",
+    age: "7+",
+    dl: "0",
+    size: "Web · 0.2 MB",
     isBuiltin: true,
   },
 ];
