@@ -236,6 +236,7 @@ import GamuraSensePage from "./components/GamuraSensePage";
 import GamuraLoomPage from "./components/GamuraLoomPage";
 import GamuraChessPage from "./components/GamuraChessPage";
 import GamuraBottleShooterPage from "./components/GamuraBottleShooterPage";
+import AxiomProPage from "./components/AxiomProPage";
 import {
   UNIVERSE_APPS_EVENT,
   UNIVERSE_APPS_KEY,
@@ -9103,6 +9104,7 @@ export default function App() {
   | "gamura-loom"
   | "gamura-chess"
   | "gamura-bottle-shooter"
+  | "axiom-pro"
   | "feedback"
   | "privacy"
   | "terms"
@@ -9205,6 +9207,10 @@ export default function App() {
     "bottleshooter",
     "gamura-bottle-shooter",
     "bottle shooter",
+    "axiom",
+    "acalc",
+    "axiom-pro",
+    "axiompro",
     "cgpic",
     "cg-pic",
     "claim",
@@ -9451,6 +9457,14 @@ export default function App() {
       normalizedLower === "gamura-bottle-shooter"
     ) {
       return { page: "gamura-bottle-shooter", claimed: null, shortSlug: null, prefillHandle: "" };
+    }
+    if (
+      normalizedLower === "axiom" ||
+      normalizedLower === "acalc" ||
+      normalizedLower === "axiom-pro" ||
+      normalizedLower === "axiompro"
+    ) {
+      return { page: "axiom-pro", claimed: null, shortSlug: null, prefillHandle: "" };
     }
     if (lower === "claim") return { page: "claim", claimed: null, shortSlug: null, prefillHandle: handleParam };
     if (lower === "privacy") return { page: "privacy", claimed: null, shortSlug: null, prefillHandle: "" };
@@ -14264,6 +14278,21 @@ ${targetContext}`;
   if (currentPage === "gamura-bottle-shooter") {
     return (
       <GamuraBottleShooterPage
+        onBackHome={() => {
+          window.history.pushState({}, "", "/");
+          setCurrentPage("home");
+        }}
+        onBackStore={() => {
+          window.history.pushState({}, "", "/launch");
+          setCurrentPage("launch");
+        }}
+      />
+    );
+  }
+
+  if (currentPage === "axiom-pro") {
+    return (
+      <AxiomProPage
         onBackHome={() => {
           window.history.pushState({}, "", "/");
           setCurrentPage("home");

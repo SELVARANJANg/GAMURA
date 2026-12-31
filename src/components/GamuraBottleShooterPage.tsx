@@ -7,7 +7,7 @@ interface GamuraBottleShooterPageProps {
   onBackStore: () => void;
 }
 
-const GAME_SRC = "/assets/aistudio/index_c8bbc1b3.html";
+const GAME_SRC = "/gbs-game.html";
 
 export default function GamuraBottleShooterPage({
   onBackHome,

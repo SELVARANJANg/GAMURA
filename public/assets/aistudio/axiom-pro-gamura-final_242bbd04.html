@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Axiom Pro by GAMURA</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23121214'/%3E%3Cpath d='M32 10L12 50H24L32 33V10Z' fill='%23FFB340'/%3E%3Cpath d='M32 10L52 50H40L32 33V10Z' fill='%23C75D00'/%3E%3Ccircle cx='32' cy='42.5' r='3.5' fill='%23FFE89E'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      /* Brushed Dark Titanium & Amber Prism Palette (matched to video) */
+      --bg-base: #070709;
+      --bg-ambient: radial-gradient(circle at 18% 0%, #1d1a14 0%, #0b0b0e 46%, #050507 100%);
+      --chassis: linear-gradient(145deg, rgba(32, 32, 36, 0.90) 0%, rgba(16, 16, 19, 0.94) 55%, rgba(10, 10, 12, 0.96) 100%);
+      --card-bg: linear-gradient(180deg, rgba(36, 36, 40, 0.72) 0%, rgba(20, 20, 23, 0.80) 100%);
+      --card-border: rgba(255, 255, 255, 0.11);
+      --card-border-glow: rgba(255, 179, 64, 0.34);
+      --glass-heavy: rgba(18, 18, 21, 0.92);
+      --text-1: #ffffff;
+      --text-2: rgba(235, 235, 245, 0.68);
+      --text-3: rgba(235, 235, 245, 0.42);
+
+      --accent: #ff9f0a;
+      --accent-bright: #ffd073;
+      --accent-deep: #c75d00;
+      --accent-grad: linear-gradient(180deg, #ffbf47 0%, #ff8c00 100%);
+      --accent-glow: rgba(255, 159, 10, 0.42);
+      --mint: #38d9a9;
+      --green: #30d158;
+      --blue: #0a84ff;
+      --red: #ff453a;
+
+      --btn-num: linear-gradient(180deg, rgba(58, 58, 62, 0.95) 0%, rgba(36, 36, 40, 0.95) 100%);
+      --btn-fn: linear-gradient(180deg, rgba(96, 96, 102, 0.92) 0%, rgba(72, 72, 78, 0.92) 100%);
+      --btn-sci: linear-gradient(180deg, rgba(38, 38, 42, 0.96) 0%, rgba(26, 26, 30, 0.96) 100%);
+      --input-bg: rgba(10, 10, 13, 0.56);
+      --canvas-bg: rgba(8, 8, 10, 0.66);
+      --grid-line: rgba(255, 255, 255, 0.08);
+      --axis-line: rgba(255, 255, 255, 0.34);
+
+      --shadow-shell: 0 36px 90px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, monospace;
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="light"] {
+      --bg-base: #f2f2f7;
+      --bg-ambient: radial-gradient(circle at 20% 0%, #fffaf0 0%, #e9e9ef 58%, #d8d8df 100%);
+      --chassis: linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(242, 242, 247, 0.94) 100%);
+      --card-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(244, 244, 249, 0.92) 100%);
+      --card-border: rgba(0, 0, 0, 0.09);
+      --card-border-glow: rgba(255, 149, 0, 0.38);
+      --glass-heavy: rgba(250, 250, 252, 0.94);
+      --text-1: #0b0b0d;
+      --text-2: rgba(45, 45, 52, 0.72);
+      --text-3: rgba(60, 60, 67, 0.45);
+      --btn-num: linear-gradient(180deg, #ffffff 0%, #f0f0f5 100%);
+      --btn-fn: linear-gradient(180deg, #d8d8de 0%, #c9c9d1 100%);
+      --btn-sci: linear-gradient(180deg, #e7e7ec 0%, #dadbe2 100%);
+      --input-bg: rgba(118, 118, 128, 0.12);
+      --canvas-bg: rgba(255, 255, 255, 0.82);
+      --grid-line: rgba(0, 0, 0, 0.07);
+      --axis-line: rgba(0, 0, 0, 0.32);
+      --shadow-shell: 0 28px 70px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.06);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-ambient);
+      color: var(--text-1);
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Subtle brushed titanium grain overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.014) 0px,
+        rgba(255, 255, 255, 0.014) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      z-index: 0;
+    }
+
+    /* Floating golden ambient sparkles */
+    #ambientCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.72;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1020px;
+      min-height: 700px;
+      background: var(--chassis);
+      backdrop-filter: blur(42px) saturate(180%);
+      -webkit-backdrop-filter: blur(42px) saturate(180%);
+      border-radius: 36px;
+      box-shadow: var(--shadow-shell);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px 12px;
+      gap: 12px;
+      border-bottom: 1px solid var(--card-border);
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 12px rgba(255, 165, 20, 0.38));
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.05;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent-bright);
+      margin-top: 3px;
+    }
+    [data-theme="light"] .brand-sub { color: var(--accent-deep); }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      background: var(--input-bg);
+      color: var(--text-1);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.14s var(--ease-spring), border-color 0.2s, background 0.2s;
+    }
+    .pill-btn:hover { border-color: var(--card-border-glow); }
+    .pill-btn:active { transform: scale(0.94); }
+    .icon-pill { width: 36px; height: 36px; padding: 0; font-size: 15px; }
+
+    /* Workspace */
+    .workspace {
+      flex: 1;
+      padding: 18px 24px 96px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .view {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      gap: 16px;
+    }
+    .view.active {
+      display: flex;
+      animation: viewIn 0.28s var(--ease-spring);
+    }
+
+    @keyframes viewIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Card Style */
+    .glass-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 26px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 36px rgba(0, 0, 0, 0.30);
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .card-badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-bright);
+      background: rgba(255, 159, 10, 0.14);
+      border: 1px solid rgba(255, 159, 10, 0.32);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+    }
+    [data-theme="light"] .card-badge { color: var(--accent-deep); }
+
+    /* Scientific Display */
+    .display-stage {
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 42px 20px 16px;
+      text-align: right;
+      min-height: 146px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      position: relative;
+      box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+    [data-theme="light"] .display-stage { background: rgba(255, 255, 255, 0.72); box-shadow: inset 0 1px 6px rgba(0, 0, 0, 0.06); }
+
+    .display-status {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-2);
+      cursor: pointer;
+      user-select: none;
+    }
+    .chip.active {
+      background: rgba(255, 159, 10, 0.18);
+      color: var(--accent);
+      border-color: rgba(255, 159, 10, 0.44);
+    }
+
+    .expr-preview {
+      font-size: 20px;
+      font-weight: 400;
+      color: var(--text-2);
+      min-height: 28px;
+      word-break: break-all;
+    }
+    .result-hero {
+      font-size: clamp(38px, 6.2vw, 60px);
+      font-weight: 300;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      word-break: break-all;
+      min-height: 50px;
+    }
+    .result-live {
+      font-size: 15px;
+      color: var(--accent-bright);
+      min-height: 22px;
+      font-weight: 500;
+      margin-top: 2px;
+    }
+    [data-theme="light"] .result-live { color: var(--accent-deep); }
+
+    /* Keypad with glowing amber ripple ring on press (like video 00:03) */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      flex: 1;
+    }
+    .key {
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      background: var(--btn-num);
+      color: var(--text-1);
+      font-family: var(--font-sans);
+      font-size: 21px;
+      font-weight: 400;
+      min-height: 58px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.14), 0 6px 14px rgba(0, 0, 0, 0.34);
+      transition: transform 0.12s var(--ease-spring), border-color 0.2s, box-shadow 0.2s;
+      overflow: hidden;
+    }
+    .key:hover { border-color: rgba(255, 191, 71, 0.42); }
+    .key:active {
+      transform: scale(0.92);
+      border-color: var(--accent-bright);
+      box-shadow: 0 0 22px rgba(255, 165, 20, 0.55), inset 0 0 14px rgba(255, 191, 71, 0.35);
+    }
+    .key.sci {
+      background: var(--btn-sci);
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-2);
+    }
+    .key.sci:hover { color: var(--text-1); }
+    .key.fn {
+      background: var(--btn-fn);
+      font-size: 17px;
+      font-weight: 600;
+    }
+    .key.op, .key.eq {
+      background: var(--accent-grad);
+      color: #ffffff;
+      border-color: rgba(255, 232, 166, 0.55);
+      font-size: 24px;
+      font-weight: 600;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), 0 6px 20px var(--accent-glow);
+    }
+
+    /* Grids & Form Elements */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .field label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-2);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .field input, .field select {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      color: var(--text-1);
+      font-family: var(--font-mono);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field input:focus, .field select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(255, 159, 10, 0.22);
+    }
+
+    .readout-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      font-family: var(--font-mono);
+    }
+    .readout-label { font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: 0.06em; flex-shrink: 0; }
+    .readout-val { font-size: 16px; font-weight: 600; word-break: break-all; text-align: right; }
+
+    /* Programmer Bitwise Mini Pad */
+    .bit-btns {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+    .bit-btn {
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: var(--btn-sci);
+      color: var(--text-1);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s var(--ease-spring);
+    }
+    .bit-btn:hover { border-color: var(--accent); }
+    .bit-btn.active {
+      background: var(--accent-grad);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+
+    /* Graphing Canvas */
+    #graphCanvas {
+      width: 100%;
+      height: 310px;
+      display: block;
+      border-radius: 20px;
+      background: var(--canvas-bg);
+      border: 1px solid var(--card-border);
+    }
+    .graph-err { font-size: 12px; color: var(--red); min-height: 16px; }
+
+    /* Finance Donut Chart (matched to video 00:07) */
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      padding: 6px 0;
+    }
+    .donut-svg {
+      width: 164px;
+      height: 164px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.35));
+    }
+    .donut-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 190px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .legend-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 8px;
+    }
+
+    .kpi-card {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px;
+      min-width: 0;
+    }
+    .kpi-label { font-size: 10px; font-weight: 700; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-num { font-family: var(--font-mono); font-size: clamp(16px, 2.3vw, 21px); font-weight: 700; color: var(--accent-bright); margin-top: 4px; word-break: break-word; }
+    [data-theme="light"] .kpi-num { color: var(--accent-deep); }
+
+    /* Unit Converter Sliders (matched to video 00:08–00:09) */
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+    }
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .slider-val {
+      font-family: var(--font-mono);
+      color: var(--accent-bright);
+      font-weight: 700;
+    }
+    [data-theme="light"] .slider-val { color: var(--accent-deep); }
+
+    input[type="range"].amber-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      outline: none;
+    }
+    [data-theme="light"] input[type="range"].amber-slider { background: rgba(0, 0, 0, 0.12); }
+    input[type="range"].amber-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent-grad);
+      border: 2px solid #fff;
+      box-shadow: 0 0 12px var(--accent-glow);
+      cursor: pointer;
+    }
+
+    /* BMI Radial Gauge (matched to video 00:08–00:09) */
+    .gauge-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .gauge-svg {
+      width: 100%;
+      max-width: 280px;
+      height: auto;
+      overflow: visible;
+    }
+    .bmi-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: rgba(48, 209, 88, 0.14);
+      border: 1px solid rgba(48, 209, 88, 0.38);
+      font-weight: 700;
+      font-size: 16px;
+      font-family: var(--font-mono);
+    }
+
+    /* Bottom Dock */
+    .bottom-dock {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: var(--glass-heavy);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.50);
+      z-index: 25;
+      max-width: calc(100% - 24px);
+    }
+    .dock-btn {
+      height: 42px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      transition: all 0.2s var(--ease-spring);
+    }
+    .dock-btn:hover { color: var(--text-1); background: rgba(142, 142, 147, 0.18); }
+    .dock-btn.active {
+      background: var(--accent-grad);
+      color: #ffffff;
+      box-shadow: 0 4px 16px var(--accent-glow);
+    }
+
+    /* Bottom Sheets */
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s var(--ease-spring);
+      z-index: 40;
+    }
+    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .bottom-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-height: 78%;
+      background: var(--glass-heavy);
+      backdrop-filter: blur(40px) saturate(180%);
+      -webkit-backdrop-filter: blur(40px) saturate(180%);
+      border-top-left-radius: 32px;
+      border-top-right-radius: 32px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 -22px 60px rgba(0, 0, 0, 0.58);
+      transform: translateY(105%);
+      transition: transform 0.36s var(--ease-spring);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 24px 26px;
+    }
+    .bottom-sheet.open { transform: translateY(0); }
+
+    .sheet-grabber {
+      width: 42px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.28);
+      margin: 0 auto 14px;
+    }
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .sheet-title { font-size: 18px; font-weight: 700; }
+    .sheet-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--input-bg);
+      color: var(--text-1);
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .sheet-body { overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+    }
+    .tool-tile {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      cursor: pointer;
+      color: var(--text-1);
+      text-align: left;
+      transition: transform 0.16s var(--ease-spring), border-color 0.2s, background 0.2s;
+    }
+    .tool-tile:hover {
+      border-color: var(--accent);
+      background: rgba(255, 159, 10, 0.12);
+      transform: translateY(-2px);
+    }
+    .tool-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(255, 159, 10, 0.18);
+      color: var(--accent-bright);
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .tool-name { font-size: 14px; font-weight: 700; }
+    .tool-desc { font-size: 11px; color: var(--text-2); line-height: 1.3; }
+
+    .hist-item {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .hist-item:hover { border-color: var(--accent); }
+    .hist-left { font-size: 13px; color: var(--text-2); font-family: var(--font-mono); word-break: break-all; }
+    .hist-right { font-size: 18px; font-weight: 600; font-family: var(--font-mono); flex-shrink: 0; }
+
+    @media (max-width: 760px) {
+      body { padding: 0; }
+      .app-shell { border-radius: 0; min-height: 100dvh; border: none; }
+      .workspace { padding: 12px 14px 92px; }
+      .top-bar { padding: 12px 16px; }
+      .calc-grid { grid-template-columns: repeat(4, 1fr); gap: 9px; }
+      .key.sci { display: none; }
+      .calc-grid.show-sci .key.sci { display: flex; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .dock-btn span.label { display: none; }
+      .dock-btn { padding: 0 14px; }
+      .bit-btns { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="ambientCanvas"></canvas>
+
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <svg class="brand-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Axiom Pro Logo">
+          <defs>
+            <linearGradient id="chassisGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#2D2D32"/>
+              <stop offset="50%" stop-color="#141417"/>
+              <stop offset="100%" stop-color="#050507"/>
+            </linearGradient>
+            <linearGradient id="rimGrad" x1="32" y1="0" x2="32" y2="64" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.42"/>
+              <stop offset="35%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+              <stop offset="100%" stop-color="#FF9F0A" stop-opacity="0.34"/>
+            </linearGradient>
+            <linearGradient id="facetLeft" x1="14" y1="10" x2="32" y2="52" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFF0A8"/>
+              <stop offset="45%" stop-color="#FFB340"/>
+              <stop offset="100%" stop-color="#E67E00"/>
+            </linearGradient>
+            <linearGradient id="facetRight" x1="32" y1="10" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FF9F0A"/>
+              <stop offset="60%" stop-color="#C75D00"/>
+              <stop offset="100%" stop-color="#702E00"/>
+            </linearGradient>
+            <radialGradient id="coreGlow" cx="32" cy="36" r="24" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFBF47" stop-opacity="0.58"/>
+              <stop offset="100%" stop-color="#FF9F0A" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="orbGrad" cx="30" cy="40" r="6" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="45%" stop-color="#FFE48F"/>
+              <stop offset="100%" stop-color="#FF7B00"/>
+            </radialGradient>
+          </defs>
+          <rect width="64" height="64" rx="18" fill="url(#chassisGrad)"/>
+          <rect width="64" height="64" rx="18" fill="url(#coreGlow)"/>
+          <rect x="1.25" y="1.25" width="61.5" height="61.5" rx="16.75" stroke="url(#rimGrad)" stroke-width="1.5"/>
+          <path d="M32 10L12 50H24L32 33V10Z" fill="url(#facetLeft)"/>
+          <path d="M32 10L52 50H40L32 33V10Z" fill="url(#facetRight)"/>
+          <path d="M32 10V33" stroke="#FFF9E0" stroke-width="1.1" stroke-opacity="0.9"/>
+          <circle cx="32" cy="42.5" r="5.5" fill="#121214" stroke="url(#facetLeft)" stroke-width="1.5"/>
+          <circle cx="32" cy="42.5" r="3.4" fill="url(#orbGrad)"/>
+        </svg>
+        <div>
+          <div class="brand-title">Axiom Pro</div>
+          <div class="brand-sub">by GAMURA</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="pill-btn" id="copyBtn" type="button">Copy</button>
+        <button class="pill-btn icon-pill" id="themeBtn" type="button" aria-label="Toggle theme">☀</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- 1. SCIENTIFIC CALCULATOR -->
+      <section class="view active" id="view-calc">
+        <div class="display-stage">
+          <div class="display-status">
+            <button class="chip active" id="degRadChip" type="button">DEG</button>
+            <button class="chip" id="sciToggleChip" type="button">Sci</button>
+            <span class="chip" id="memChip">M: 0</span>
+          </div>
+          <div class="expr-preview" id="exprPreview"></div>
+          <div class="result-hero" id="resultHero">0</div>
+          <div class="result-live" id="resultLive"></div>
+        </div>
+
+        <div class="calc-grid" id="calcGrid">
+          <button class="key sci" type="button" data-mem="MC">MC</button>
+          <button class="key sci" type="button" data-mem="MR">MR</button>
+          <button class="key fn" type="button" data-action="clear">AC</button>
+          <button class="key fn" type="button" data-action="sign">±</button>
+          <button class="key fn" type="button" data-insert="%">%</button>
+          <button class="key op" type="button" data-insert="/">÷</button>
+
+          <button class="key sci" type="button" data-insert="sin(">sin</button>
+          <button class="key sci" type="button" data-insert="cos(">cos</button>
+          <button class="key" type="button" data-insert="7">7</button>
+          <button class="key" type="button" data-insert="8">8</button>
+          <button class="key" type="button" data-insert="9">9</button>
+          <button class="key op" type="button" data-insert="*">×</button>
+
+          <button class="key sci" type="button" data-insert="tan(">tan</button>
+          <button class="key sci" type="button" data-insert="sqrt(">√</button>
+          <button class="key" type="button" data-insert="4">4</button>
+          <button class="key" type="button" data-insert="5">5</button>
+          <button class="key" type="button" data-insert="6">6</button>
+          <button class="key op" type="button" data-insert="-">−</button>
+
+          <button class="key sci" type="button" data-insert="log(">log</button>
+          <button class="key sci" type="button" data-insert="ln(">ln</button>
+          <button class="key" type="button" data-insert="1">1</button>
+          <button class="key" type="button" data-insert="2">2</button>
+          <button class="key" type="button" data-insert="3">3</button>
+          <button class="key op" type="button" data-insert="+">+</button>
+
+          <button class="key sci" type="button" data-insert="^">xʸ</button>
+          <button class="key sci" type="button" data-insert="pi">π</button>
+          <button class="key" type="button" data-action="back">⌫</button>
+          <button class="key" type="button" data-insert="0">0</button>
+          <button class="key" type="button" data-insert=".">.</button>
+          <button class="key eq" type="button" data-action="equals">=</button>
+        </div>
+      </section>
+
+      <!-- 2. GRAPHING PLOTTER -->
+      <section class="view" id="view-graph">
+        <div class="glass-card">
+          <div class="card-header">
+            <span class="card-title">Graphing Plotter</span>
+            <span class="card-badge" id="graphBadge">y = sin(x) * x</span>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="graphEq">Function f(x)</label>
+              <input id="graphEq" type="text" value="sin(x) * x" placeholder="e.g. x^2 - 4" />
+            </div>
+            <div class="field">
+              <label for="graphRange">Axis Range (±)</label>
+              <input id="graphRange" type="number" value="10" min="2" max="100" />
+            </div>
+          </div>
+          <canvas id="graphCanvas"></canvas>
+          <div class="graph-err" id="graphErr"></div>
+        </div>
+      </section>
+
+      <!-- 3. PROGRAMMER MODE -->
+      <section class="view" id="view-prog">
+        <div class="glass-card">
+          <div class="card-header">
+            <span class="card-title">Programmer Mode</span>
+            <span class="card-badge" id="progBadge">HEX: 7F4A</span>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="progVal">Input Value</label>
+              <input id="progVal" type="text" value="7F4A" />
+            </div>
+            <div class="field">
+              <label for="progBase">Input Base</label>
+              <select id="progBase">
+                <option value="16" selected>Hexadecimal (HEX)</option>
+                <option value="10">Decimal (DEC)</option>
+                <option value="8">Octal (OCT)</option>
+                <option value="2">Binary (BIN)</option>
+              </select>
+            </div>
+          </div>
+          <div class="readout-row"><span class="readout-label">HEX</span><span class="readout-val" id="oHex">7F4A</span></div>
+          <div class="readout-row"><span class="readout-label">DEC</span><span class="readout-val" id="oDec">32586</span></div>
+          <div class="readout-row"><span class="readout-label">OCT</span><span class="readout-val" id="oOct">77512</span></div>
+          <div class="readout-row"><span class="readout-label">BIN</span><span class="readout-val" id="oBin">0111 1111 0100 1010</span></div>
+        </div>
+
+        <div class="glass-card">
+          <div class="grid-2" style="align-items:end;">
+            <div class="field"><label for="bitB">Operand B (DEC)</label><input id="bitB" type="number" value="255" /></div>
+            <div class="field">
+              <label>Bitwise Operator</label>
+              <div class="bit-btns" id="bitBtns">
+                <button class="bit-btn active" type="button" data-bit="AND">AND</button>
+                <button class="bit-btn" type="button" data-bit="OR">OR</button>
+                <button class="bit-btn" type="button" data-bit="XOR">XOR</button>
+                <button class="bit-btn" type="button" data-bit="SHL">&lt;&lt;</button>
+                <button class="bit-btn" type="button" data-bit="SHR">&gt;&gt;</button>
+              </div>
+            </div>
+          </div>
+          <div class="readout-row"><span class="readout-label">RESULT</span><span class="readout-val" id="bitOut">74 (0b1001010)</span></div>
+        </div>
+      </section>
+
+      <!-- 4. FINANCE & GST (with animated Donut Chart) -->
+      <section class="view" id="view-fin">
+        <div class="grid-2">
+          <div class="glass-card">
+            <div class="card-header">
+              <span class="card-title">Loan EMI Breakdown</span>
+              <span class="card-badge" id="emiBadge">10 Yrs</span>
+            </div>
+            <div class="donut-wrap">
+              <svg class="donut-svg" viewBox="0 0 120 120" aria-label="Principal vs Interest Donut">
+                <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="18"/>
+                <circle id="donutInterest" cx="60" cy="60" r="46" fill="none" stroke="#ff9f0a" stroke-width="18"
+                        stroke-dasharray="289.03" stroke-dashoffset="0" transform="rotate(-90 60 60)" stroke-linecap="butt"/>
+                <circle id="donutPrincipal" cx="60" cy="60" r="46" fill="none" stroke="#38d9a9" stroke-width="18"
+                        stroke-dasharray="289.03" stroke-dashoffset="95" transform="rotate(-90 60 60)" stroke-linecap="butt"
+                        style="transition: stroke-dashoffset 0.45s cubic-bezier(0.22,1,0.36,1);"/>
+                <text x="60" y="56" text-anchor="middle" fill="var(--text-2)" font-size="9" font-weight="600">PRINCIPAL</text>
+                <text id="donutCenterPct" x="60" y="71" text-anchor="middle" fill="var(--text-1)" font-size="16" font-weight="700" font-family="var(--font-mono)">67%</text>
+              </svg>
+              <div class="donut-legend">
+                <div class="legend-item"><span><span class="legend-dot" style="background:var(--mint)"></span>Principal</span><span id="emiPrinPct">67.2%</span></div>
+                <div class="legend-item"><span><span class="legend-dot" style="background:var(--accent)"></span>Interest</span><span id="emiIntPct">32.8%</span></div>
+                <div class="kpi-card" style="margin-top:4px;"><div class="kpi-label">Monthly EMI</div><div class="kpi-num" id="emiRes">—</div></div>
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="field"><label for="emiP">Principal (₹)</label><input id="emiP" type="number" value="1000000" min="0" /></div>
+              <div class="field"><label for="emiR">Rate (%)</label><input id="emiR" type="number" value="8.5" step="0.1" min="0" /></div>
+              <div class="field"><label for="emiY">Years</label><input id="emiY" type="number" value="10" min="1" max="50" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="kpi-card"><div class="kpi-label">Total Interest</div><div class="kpi-num" id="emiInt">—</div></div>
+              <div class="kpi-card"><div class="kpi-label">Total Payable</div><div class="kpi-num" id="emiTot">—</div></div>
+            </div>
+          </div>
+
+          <div class="glass-card" style="justify-content:space-between;">
+            <div class="card-header">
+              <span class="card-title">GST Slab Calculator</span>
+              <span class="card-badge" id="gstBadge">18% GST</span>
+            </div>
+            <div class="field"><label for="gstAmt">Base Amount (₹)</label><input id="gstAmt" type="number" value="10000" min="0" /></div>
+            <div class="field">
+              <label for="gstRate">Tax Slab</label>
+              <select id="gstRate">
+                <option value="5">5%</option>
+                <option value="12">12%</option>
+                <option value="18" selected>18%</option>
+                <option value="28">28%</option>
+              </select>
+            </div>
+            <div class="readout-row"><span class="readout-label">GST TAX</span><span class="readout-val" id="gstTaxVal">₹1,800</span></div>
+            <div class="readout-row"><span class="readout-label">NET TOTAL</span><span class="readout-val" id="gstTotVal">₹11,800</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. UNIT CONVERTER & BMI TRACKER (dual layout like video 00:08–00:09) -->
+      <section class="view" id="view-conv">
+        <div class="grid-2">
+          <div class="glass-card">
+            <div class="card-header">
+              <span class="card-title">Unit Converter</span>
+              <span class="card-badge">Live Sliders</span>
+            </div>
+            <div class="slider-row">
+              <div class="slider-top"><span>Length (m → ft)</span><span class="slider-val" id="lenVal">100 m = 328.1 ft</span></div>
+              <input class="amber-slider" id="lenSlider" type="range" min="0" max="1000" value="100" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-top"><span>Mass (kg → lb)</span><span class="slider-val" id="massVal">70 kg = 154.3 lb</span></div>
+              <input class="amber-slider" id="massSlider" type="range" min="0" max="300" value="70" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-top"><span>Data Storage (GB → MB)</span><span class="slider-val" id="dataVal">30 GB = 30,720 MB</span></div>
+              <input class="amber-slider" id="dataSlider" type="range" min="0" max="1024" value="30" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-top"><span>Temperature (°C → °F)</span><span class="slider-val" id="tempVal">25 °C = 77.0 °F</span></div>
+              <input class="amber-slider" id="tempSlider" type="range" min="-40" max="100" value="25" />
+            </div>
+          </div>
+
+          <div class="glass-card" style="justify-content:space-between;">
+            <div class="card-header">
+              <span class="card-title">BMI Tracker</span>
+              <span class="card-badge">BY GAMURA</span>
+            </div>
+            <div class="gauge-wrap">
+              <svg class="gauge-svg" viewBox="0 0 260 150" aria-label="BMI Gauge">
+                <!-- Underweight (red/orange left) -->
+                <path d="M 30 130 A 100 100 0 0 1 78 44" fill="none" stroke="#ff5e4d" stroke-width="22" stroke-linecap="round"/>
+                <!-- Healthy (green center) -->
+                <path d="M 86 40 A 100 100 0 0 1 174 40" fill="none" stroke="#30d158" stroke-width="22" stroke-linecap="butt"/>
+                <!-- Overweight / Obese (amber right) -->
+                <path d="M 182 44 A 100 100 0 0 1 230 130" fill="none" stroke="#ff9f0a" stroke-width="22" stroke-linecap="round"/>
+                <!-- Needle -->
+                <g id="bmiNeedle" transform="rotate(-12 130 130)" style="transition: transform 0.45s cubic-bezier(0.22,1,0.36,1);">
+                  <polygon points="125,130 135,130 130,36" fill="#ffffff"/>
+                  <circle cx="130" cy="130" r="10" fill="#18181b" stroke="#ffbf47" stroke-width="3"/>
+                </g>
+              </svg>
+              <div class="bmi-pill" id="bmiPill"><span id="bmiVal">22.9</span><span>•</span><span id="bmiCat">Healthy</span></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label for="bmiW">Weight (kg)</label><input id="bmiW" type="number" value="70" min="1" step="0.5" /></div>
+              <div class="field"><label for="bmiH">Height (cm)</label><input id="bmiH" type="number" value="175" min="40" step="0.5" /></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Floating Dock -->
+    <nav class="bottom-dock" aria-label="Primary Navigation">
+      <button class="dock-btn active" type="button" data-view="view-calc"><span>∑</span><span class="label">Calc</span></button>
+      <button class="dock-btn" type="button" data-view="view-graph"><span>ƒ</span><span class="label">Graph</span></button>
+      <button class="dock-btn" type="button" data-view="view-prog"><span>0x</span><span class="label">Prog</span></button>
+      <button class="dock-btn" type="button" data-view="view-fin"><span>₹</span><span class="label">Finance</span></button>
+      <button class="dock-btn" type="button" data-view="view-conv"><span>⇄</span><span class="label">Units &amp; BMI</span></button>
+      <button class="dock-btn" type="button" id="openHistoryBtn"><span>◷</span><span class="label">History</span></button>
+    </nav>
+
+    <div class="sheet-backdrop" id="sheetBackdrop"></div>
+
+    <!-- History Bottom Sheet -->
+    <div class="bottom-sheet" id="historySheet" role="dialog" aria-label="History">
+      <div class="sheet-grabber"></div>
+      <div class="sheet-header">
+        <span class="sheet-title">Calculation History</span>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="pill-btn" id="clearHistBtn" type="button" style="color:var(--red);">Clear</button>
+          <button class="sheet-close" type="button" id="closeSheetBtn">✕</button>
+        </div>
+      </div>
+      <div class="sheet-body" id="histList"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- Subtle Ambient Golden Sparkles (matching video atmosphere) ---
+      const amb = document.getElementById('ambientCanvas');
+      const aCtx = amb.getContext('2d');
+      let particles = [];
+      function resizeAmbient() {
+        amb.width = window.innerWidth;
+        amb.height = window.innerHeight;
+        particles = Array.from({ length: 28 }, () => ({
+          x: Math.random() * amb.width,
+          y: Math.random() * amb.height,
+          r: Math.random() * 1.9 + 0.6,
+          vx: (Math.random() - 0.5) * 0.25,
+          vy: -Math.random() * 0.28 - 0.08,
+          a: Math.random() * 0.5 + 0.15
+        }));
+      }
+      function tickAmbient() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        aCtx.clearRect(0, 0, amb.width, amb.height);
+        if (isDark) {
+          for (const p of particles) {
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.y < -10) { p.y = amb.height + 10; p.x = Math.random() * amb.width; }
+            if (p.x < -10) p.x = amb.width + 10;
+            if (p.x > amb.width + 10) p.x = -10;
+            aCtx.beginPath();
+            aCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            aCtx.fillStyle = `rgba(255, 198, 92, ${p.a})`;
+            aCtx.fill();
+          }
+        }
+        requestAnimationFrame(tickAmbient);
+      }
+      resizeAmbient();
+      window.addEventListener('resize', resizeAmbient);
+      requestAnimationFrame(tickAmbient);
+
+      // --- Navigation & History Sheet ---
+      const backdrop = document.getElementById('sheetBackdrop');
+      const historySheet = document.getElementById('historySheet');
+      function closeSheets() {
+        backdrop.classList.remove('open');
+        historySheet.classList.remove('open');
+      }
+      function switchView(id) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        const el = document.getElementById(id);
+        if (el) el.classList.add('active');
+        document.querySelectorAll('.dock-btn[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === id));
+        if (id === 'view-graph') requestAnimationFrame(drawGraph);
+        closeSheets();
+      }
+      document.querySelectorAll('.dock-btn[data-view]').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
+      document.getElementById('openHistoryBtn').addEventListener('click', () => {
+        renderHistory();
+        backdrop.classList.add('open');
+        historySheet.classList.add('open');
+      });
+      backdrop.addEventListener('click', closeSheets);
+      document.getElementById('closeSheetBtn').addEventListener('click', closeSheets);
+
+      // --- Theme & Copy ---
+      const themeBtn = document.getElementById('themeBtn');
+      themeBtn.addEventListener('click', () => {
+        const root = document.documentElement;
+        const dark = root.getAttribute('data-theme') === 'dark';
+        root.setAttribute('data-theme', dark ? 'light' : 'dark');
+        themeBtn.textContent = dark ? '☾' : '☀';
+        if (document.getElementById('view-graph').classList.contains('active')) drawGraph();
+      });
+
+      document.getElementById('copyBtn').addEventListener('click', () => {
+        const txt = document.getElementById('resultHero').textContent;
+        const btn = document.getElementById('copyBtn');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => {
+            btn.textContent = 'Copied';
+            setTimeout(() => { btn.textContent = 'Copy'; }, 1200);
+          }).catch(() => {});
+        }
+      });
+
+      // --- Scientific Calculator Engine ---
+      let expr = '';
+      let angleMode = 'DEG';
+      let memory = 0;
+      let history = [];
+      try { history = JSON.parse(localStorage.getItem('axiom_pro_history') || '[]'); } catch { history = []; }
+
+      const exprPreview = document.getElementById('exprPreview');
+      const resultHero = document.getElementById('resultHero');
+      const resultLive = document.getElementById('resultLive');
+      const memChip = document.getElementById('memChip');
+      const degRadChip = document.getElementById('degRadChip');
+
+      function balanceParens(s) {
+        let open = 0;
+        for (const ch of s) { if (ch === '(') open++; else if (ch === ')') open--; }
+        return open > 0 ? s + ')'.repeat(open) : s;
+      }
+      function evalExpr(raw) {
+        if (!raw || !raw.trim()) return 0;
+        const toRad = x => angleMode === 'DEG' ? (x * Math.PI) / 180 : x;
+        const s = balanceParens(raw)
+          .replace(/pi/g, `(${Math.PI})`)
+          .replace(/\^/g, '**')
+          .replace(/(\d+(?:\.\d+)?)%/g, '($1/100)')
+          .replace(/sqrt\(/g, 'Math.sqrt(')
+          .replace(/log\(/g, 'Math.log10(')
+          .replace(/ln\(/g, 'Math.log(')
+          .replace(/sin\(/g, 'sFn(')
+          .replace(/cos\(/g, 'cFn(')
+          .replace(/tan\(/g, 'tFn(');
+        const fn = new Function('sFn', 'cFn', 'tFn', `"use strict"; return (${s});`);
+        const val = fn(x => Math.sin(toRad(x)), x => Math.cos(toRad(x)), x => Math.tan(toRad(x)));
+        if (typeof val !== 'number' || !Number.isFinite(val)) throw new Error('Math Error');
+        return Math.round(val * 1e10) / 1e10;
+      }
+      function fmt(s) { return s.replace(/\*/g, '×').replace(/\//g, '÷').replace(/pi/g, 'π'); }
+
+      function updateDisplay(finalVal = null) {
+        exprPreview.textContent = finalVal !== null ? '' : fmt(expr);
+        memChip.textContent = `M: ${memory}`;
+        if (finalVal !== null) { resultHero.textContent = String(finalVal); resultLive.textContent = ''; return; }
+        if (!expr) { resultHero.textContent = '0'; resultLive.textContent = ''; return; }
+        resultHero.textContent = fmt(expr);
+        try { resultLive.textContent = `= ${evalExpr(expr)}`; } catch { resultLive.textContent = ''; }
+      }
+      function commit() {
+        if (!expr) return;
+        try {
+          const res = evalExpr(expr);
+          history.unshift({ expr: fmt(expr), res });
+          history = history.slice(0, 40);
+          try { localStorage.setItem('axiom_pro_history', JSON.stringify(history)); } catch {}
+          expr = String(res);
+          updateDisplay(res);
+        } catch {
+          resultHero.textContent = 'Error';
+          resultLive.textContent = '';
+        }
+      }
+
+      document.querySelectorAll('[data-insert]').forEach(b => b.addEventListener('click', () => { expr += b.dataset.insert; updateDisplay(); }));
+      document.querySelectorAll('[data-action]').forEach(b => b.addEventListener('click', () => {
+        const a = b.dataset.action;
+        if (a === 'clear') { expr = ''; updateDisplay('0'); }
+        else if (a === 'back') { expr = expr.slice(0, -1); updateDisplay(); }
+        else if (a === 'equals') commit();
+        else if (a === 'sign' && expr) { expr = expr.startsWith('-') ? expr.slice(1) : `-${expr}`; updateDisplay(); }
+      }));
+      document.querySelectorAll('[data-mem]').forEach(b => b.addEventListener('click', () => {
+        if (b.dataset.mem === 'MC') memory = 0;
+        else if (b.dataset.mem === 'MR') expr += String(memory);
+        updateDisplay();
+      }));
+      degRadChip.addEventListener('click', () => {
+        angleMode = angleMode === 'DEG' ? 'RAD' : 'DEG';
+        degRadChip.textContent = angleMode;
+        updateDisplay();
+      });
+      document.getElementById('sciToggleChip').addEventListener('click', () => document.getElementById('calcGrid').classList.toggle('show-sci'));
+
+      function renderHistory() {
+        const list = document.getElementById('histList');
+        if (!history.length) {
+          list.innerHTML = '<div style="text-align:center;color:var(--text-2);padding:26px 0;font-size:14px;">No calculations yet.</div>';
+          return;
+        }
+        list.innerHTML = history.map((h, i) => `
+          <div class="hist-item" data-i="${i}">
+            <div class="hist-left">${String(h.expr).replace(/</g, '&lt;')}</div>
+            <div class="hist-right">= ${h.res}</div>
+          </div>
+        `).join('');
+        list.querySelectorAll('.hist-item').forEach(el => el.addEventListener('click', () => {
+          expr = String(history[Number(el.dataset.i)].res);
+          switchView('view-calc');
+          updateDisplay();
+        }));
+      }
+      document.getElementById('clearHistBtn').addEventListener('click', () => {
+        history = [];
+        try { localStorage.removeItem('axiom_pro_history'); } catch {}
+        renderHistory();
+      });
+
+      window.addEventListener('keydown', e => {
+        if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+        if (/^[0-9+\-*/().%^]$/.test(e.key)) { expr += e.key; updateDisplay(); }
+        else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); commit(); }
+        else if (e.key === 'Backspace') { expr = expr.slice(0, -1); updateDisplay(); }
+        else if (e.key === 'Escape') { expr = ''; updateDisplay('0'); closeSheets(); }
+      });
+
+      // --- 2D Graphing Plotter (with glowing amber curve & nodes) ---
+      let graphRaf = null;
+      function scheduleGraph() {
+        if (graphRaf) cancelAnimationFrame(graphRaf);
+        graphRaf = requestAnimationFrame(drawGraph);
+      }
+      function drawGraph() {
+        const canvas = document.getElementById('graphCanvas');
+        const errEl = document.getElementById('graphErr');
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(240, rect.width || 600);
+        const h = Math.max(220, rect.height || 310);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        const styles = getComputedStyle(document.documentElement);
+        const gridColor = styles.getPropertyValue('--grid-line').trim();
+        const axisColor = styles.getPropertyValue('--axis-line').trim();
+        const range = Math.max(2, Number(document.getElementById('graphRange').value) || 10);
+        const rawEq = document.getElementById('graphEq').value.trim();
+        document.getElementById('graphBadge').textContent = `y = ${rawEq || '0'}`;
+
+        ctx.clearRect(0, 0, w, h);
+        const cx = w / 2, cy = h / 2;
+        const scale = w / (range * 2);
+
+        // Dotted Grid
+        ctx.strokeStyle = gridColor;
+        ctx.lineWidth = 1;
+        const step = range <= 20 ? 1 : Math.ceil(range / 10);
+        for (let i = -range; i <= range; i += step) {
+          const px = cx + i * scale;
+          ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke();
+        }
+        ctx.strokeStyle = axisColor;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
+
+        if (!rawEq) { errEl.textContent = ''; return; }
+        const eq = rawEq
+          .replace(/\^/g, '**')
+          .replace(/sin\(/g, 'Math.sin(')
+          .replace(/cos\(/g, 'Math.cos(')
+          .replace(/tan\(/g, 'Math.tan(')
+          .replace(/sqrt\(/g, 'Math.sqrt(')
+          .replace(/abs\(/g, 'Math.abs(')
+          .replace(/log\(/g, 'Math.log10(')
+          .replace(/ln\(/g, 'Math.log(')
+          .replace(/pi/g, 'Math.PI');
+
+        let fn;
+        try {
+          fn = new Function('x', `"use strict"; return (${eq});`);
+          fn(1);
+          errEl.textContent = '';
+        } catch {
+          errEl.textContent = 'Invalid expression. Example: sin(x) * x';
+          return;
+        }
+
+        // Glowing curve
+        ctx.save();
+        ctx.shadowColor = 'rgba(255, 165, 20, 0.72)';
+        ctx.shadowBlur = 12;
+        ctx.strokeStyle = '#ffbf47';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        let started = false;
+        const pts = [];
+        for (let px = 0; px <= w; px += 1.5) {
+          const x = (px - cx) / scale;
+          let y;
+          try { y = fn(x); } catch { started = false; continue; }
+          if (typeof y !== 'number' || !Number.isFinite(y)) { started = false; continue; }
+          const py = cy - y * scale;
+          if (py < -h * 1.5 || py > h * 2.5) { started = false; continue; }
+          if (!started) { ctx.moveTo(px, py); started = true; } else { ctx.lineTo(px, py); }
+          if (Math.abs(px % (w / 4)) < 1.5) pts.push({ x: px, y: py });
+        }
+        ctx.stroke();
+
+        // Luminous sample nodes (as seen in video 00:05)
+        for (const p of pts) {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#fff3c4';
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      ['graphEq', 'graphRange'].forEach(id => document.getElementById(id).addEventListener('input', scheduleGraph));
+      window.addEventListener('resize', () => {
+        if (document.getElementById('view-graph').classList.contains('active')) scheduleGraph();
+      });
+
+      // --- Programmer Mode ---
+      let activeBitOp = 'AND';
+      document.querySelectorAll('.bit-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.bit-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeBitOp = btn.dataset.bit;
+          updateProg();
+        });
+      });
+      function updateProg() {
+        const base = Number(document.getElementById('progBase').value);
+        const raw = document.getElementById('progVal').value.trim();
+        const dec = parseInt(raw, base);
+        if (!raw || Number.isNaN(dec)) {
+          ['oHex', 'oDec', 'oOct', 'oBin', 'bitOut'].forEach(id => { document.getElementById(id).textContent = 'Invalid'; });
+          return;
+        }
+        const u = dec >>> 0;
+        const hexStr = u.toString(16).toUpperCase();
+        document.getElementById('progBadge').textContent = `HEX: ${hexStr}`;
+        document.getElementById('oHex').textContent = hexStr;
+        document.getElementById('oDec').textContent = dec.toString(10);
+        document.getElementById('oOct').textContent = u.toString(8);
+        document.getElementById('oBin').textContent = u.toString(2).padStart(8, '0').replace(/(.{4})/g, '$1 ').trim();
+
+        const b = Number(document.getElementById('bitB').value) || 0;
+        const r = activeBitOp === 'AND' ? dec & b : activeBitOp === 'OR' ? dec | b : activeBitOp === 'XOR' ? dec ^ b : activeBitOp === 'SHL' ? dec << b : dec >> b;
+        document.getElementById('bitOut').textContent = `${r} (0b${(r >>> 0).toString(2)})`;
+      }
+      ['progVal', 'progBase', 'bitB'].forEach(id => document.getElementById(id).addEventListener('input', updateProg));
+
+      // --- Finance & GST (with Donut Chart) ---
+      const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+      const CIRC = 2 * Math.PI * 46; // 289.03
+      function updateFin() {
+        const P = Math.max(0, Number(document.getElementById('emiP').value) || 0);
+        const r = Math.max(0, Number(document.getElementById('emiR').value) || 0) / 12 / 100;
+        const y = Math.max(1, Number(document.getElementById('emiY').value) || 1);
+        const n = y * 12;
+        const emi = r === 0 ? P / n : (P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+        const tot = emi * n;
+        const pPct = tot ? (P / tot) * 100 : 0;
+
+        document.getElementById('emiBadge').textContent = `${y} Yrs`;
+        document.getElementById('emiRes').textContent = inr.format(emi);
+        document.getElementById('emiInt').textContent = inr.format(tot - P);
+        document.getElementById('emiTot').textContent = inr.format(tot);
+        document.getElementById('emiPrinPct').textContent = `${pPct.toFixed(1)}%`;
+        document.getElementById('emiIntPct').textContent = `${(100 - pPct).toFixed(1)}%`;
+        document.getElementById('donutCenterPct').textContent = `${Math.round(pPct)}%`;
+        document.getElementById('donutPrincipal').setAttribute('stroke-dashoffset', String(CIRC * (1 - pPct / 100)));
+
+        const amt = Math.max(0, Number(document.getElementById('gstAmt').value) || 0);
+        const slab = Number(document.getElementById('gstRate').value);
+        const tax = amt * (slab / 100);
+        document.getElementById('gstBadge').textContent = `${slab}% GST`;
+        document.getElementById('gstTaxVal').textContent = inr.format(tax);
+        document.getElementById('gstTotVal').textContent = inr.format(amt + tax);
+      }
+      ['emiP', 'emiR', 'emiY', 'gstAmt', 'gstRate'].forEach(id => document.getElementById(id).addEventListener('input', updateFin));
+
+      // --- Unit Converter Sliders ---
+      function updateSliders() {
+        const len = Number(document.getElementById('lenSlider').value);
+        document.getElementById('lenVal').textContent = `${len} m = ${(len * 3.28084).toFixed(1)} ft`;
+        const mass = Number(document.getElementById('massSlider').value);
+        document.getElementById('massVal').textContent = `${mass} kg = ${(mass * 2.20462).toFixed(1)} lb`;
+        const data = Number(document.getElementById('dataSlider').value);
+        document.getElementById('dataVal').textContent = `${data} GB = ${(data * 1024).toLocaleString()} MB`;
+        const temp = Number(document.getElementById('tempSlider').value);
+        document.getElementById('tempVal').textContent = `${temp} °C = ${(temp * 9 / 5 + 32).toFixed(1)} °F`;
+      }
+      ['lenSlider', 'massSlider', 'dataSlider', 'tempSlider'].forEach(id => document.getElementById(id).addEventListener('input', updateSliders));
+
+      // --- BMI Radial Gauge ---
+      function updateBMI() {
+        const w = Math.max(1, Number(document.getElementById('bmiW').value) || 0);
+        const h = Math.max(0.4, (Number(document.getElementById('bmiH').value) || 1) / 100);
+        const bmi = w / (h * h);
+        document.getElementById('bmiVal').textContent = bmi.toFixed(1);
+
+        // Map BMI 12..40 to angle -90..+90 deg
+        const clamped = Math.max(12, Math.min(40, bmi));
+        const deg = ((clamped - 12) / 28) * 180 - 90;
+        document.getElementById('bmiNeedle').setAttribute('transform', `rotate(${deg} 130 130)`);
+
+        const pill = document.getElementById('bmiPill');
+        const catEl = document.getElementById('bmiCat');
+        if (bmi < 18.5) {
+          catEl.textContent = 'Underweight';
+          pill.style.borderColor = 'rgba(255,94,77,0.45)';
+          pill.style.background = 'rgba(255,94,77,0.14)';
+        } else if (bmi < 25) {
+          catEl.textContent = 'Healthy';
+          pill.style.borderColor = 'rgba(48,209,88,0.45)';
+          pill.style.background = 'rgba(48,209,88,0.14)';
+        } else if (bmi < 30) {
+          catEl.textContent = 'Overweight';
+          pill.style.borderColor = 'rgba(255,159,10,0.45)';
+          pill.style.background = 'rgba(255,159,10,0.14)';
+        } else {
+          catEl.textContent = 'Obese';
+          pill.style.borderColor = 'rgba(255,69,58,0.45)';
+          pill.style.background = 'rgba(255,69,58,0.14)';
+        }
+      }
+      ['bmiW', 'bmiH'].forEach(id => document.getElementById(id).addEventListener('input', updateBMI));
+
+      // Init all modules
+      updateDisplay('0');
+      updateProg();
+      updateFin();
+      updateSliders();
+      updateBMI();
+    })();
+  </script>
+</body>
+</html>

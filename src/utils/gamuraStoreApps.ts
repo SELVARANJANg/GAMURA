@@ -42,6 +42,7 @@ export type StoreIconKind =
   | "carom"
   | "chess"
   | "bottle"
+  | "axiom"
   | "letter";
 
 export interface StoreAppItem {
@@ -140,6 +141,7 @@ export const GAMURA_CHESS_LOGO_FALLBACK =
   "https://lh3.googleusercontent.com/d/1E6-7GRYqg59Dop2aa5lkKqLeBdXRJ-Sp=w512";
 export const GAMURA_BOTTLE_SHOOTER_LOGO_URL =
   "/gamura-bottle-shooter-logo.png";
+export const AXIOM_PRO_LOGO_URL = "/axiom-pro-logo.svg";
 
 const driveLogo = (id: string) => ({
   logoUrl: `https://lh3.googleusercontent.com/d/${id}=w512`,
@@ -1000,6 +1002,26 @@ export const BUILTIN_STORE_APPS: StoreAppItem[] = [
     age: "7+",
     dl: "0",
     size: "Web · 0.2 MB",
+    isBuiltin: true,
+  },
+  {
+    id: "axiom-pro",
+    name: "Axiom Pro By GAMURA",
+    cat: "Tools",
+    tag: "Scientific calculator, graphing plotter, programmer mode, EMI/GST, units & BMI",
+    desc: "Titanium-dark precision math studio featuring a scientific calculator with DEG/RAD and memory, live 2D glowing function grapher, programmer base converter & bitwise ops, Loan EMI donut breakdown and GST slab calculator, interactive unit converter sliders, radial BMI gauge, history sheet, and light/dark theme toggle.",
+    url: "/axiom",
+    c1: "#2D2D32",
+    c2: "#C75D00",
+    iconKind: "axiom",
+    logoUrl: AXIOM_PRO_LOGO_URL,
+    logoBg: "#121214",
+    logoFit: "cover",
+    rating: 0,
+    version: "1.0",
+    age: "3+",
+    dl: "0",
+    size: "Web · 0.1 MB",
     isBuiltin: true,
   },
 ];

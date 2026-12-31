@@ -544,6 +544,14 @@ export default function StoreAppGlyph({
             <line x1="28" y1="19" x2="31.5" y2="19" stroke="#F59E0B" strokeWidth="2.2" strokeLinecap="round" />
           </svg>
         );
+      case "axiom":
+        return (
+          <svg width={iconPx} height={iconPx} viewBox="0 0 64 64" fill="none">
+            <path d="M32 10L12 50H24L32 33V10Z" fill="#FFB340" />
+            <path d="M32 10L52 50H40L32 33V10Z" fill="#C75D00" />
+            <circle cx="32" cy="42.5" r="3.6" fill="#FFE89E" />
+          </svg>
+        );
       default:
         return (
           <span className="font-bold text-white leading-none">
