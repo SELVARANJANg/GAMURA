@@ -43,6 +43,7 @@ export type StoreIconKind =
   | "chess"
   | "bottle"
   | "axiom"
+  | "aegamura"
   | "letter";
 
 export interface StoreAppItem {
@@ -142,6 +143,7 @@ export const GAMURA_CHESS_LOGO_FALLBACK =
 export const GAMURA_BOTTLE_SHOOTER_LOGO_URL =
   "/gamura-bottle-shooter-logo.png";
 export const AXIOM_PRO_LOGO_URL = "/axiom-pro-logo.svg";
+export const AEGAMURA_LOGO_URL = "/aegamura-logo.svg";
 
 const driveLogo = (id: string) => ({
   logoUrl: `https://lh3.googleusercontent.com/d/${id}=w512`,
@@ -1022,6 +1024,26 @@ export const BUILTIN_STORE_APPS: StoreAppItem[] = [
     age: "3+",
     dl: "0",
     size: "Web · 0.1 MB",
+    isBuiltin: true,
+  },
+  {
+    id: "aegamura",
+    name: "Aegamura By GAMURA",
+    cat: "Tools",
+    tag: "21 zero-storage privacy, design, focus, logic & utility tools in your browser",
+    desc: "All-in-one client-side suite with 21 tools across Privacy (PassForge, DiffGuard, ExifWipe, StegoVault, HashCore), Design (GlassLab, SVGOpt, TypeScale, IconForge, ColorSim), Focus (Ambience, PulsePace, ReactLab, BPMTap), Logic (RegexLens, DataFlow, ZoneWheel, UnitWatt), and Utility (CodeGrid QR, SpritzRead, DecideX). Zero storage, zero API keys, instant RAM wipe on close.",
+    url: "/aegamura",
+    c1: "#171C28",
+    c2: "#3B82F6",
+    iconKind: "aegamura",
+    logoUrl: AEGAMURA_LOGO_URL,
+    logoBg: "#0b0d12",
+    logoFit: "cover",
+    rating: 0,
+    version: "2.0",
+    age: "3+",
+    dl: "0",
+    size: "Web · 0.15 MB",
     isBuiltin: true,
   },
 ];

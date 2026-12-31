@@ -552,6 +552,14 @@ export default function StoreAppGlyph({
             <circle cx="32" cy="42.5" r="3.6" fill="#FFE89E" />
           </svg>
         );
+      case "aegamura":
+        return (
+          <svg width={iconPx} height={iconPx} viewBox="0 0 64 64" fill="none">
+            <path d="M12 46L28.5 14H35.5L26 34.5H34.5L31.5 41H23L20.5 46H12Z" fill="#60A5FA" />
+            <path d="M35.5 14L52 46H43.5L38.2 35.5H45.2L41.8 29H35L31.2 21.5L35.5 14Z" fill="#10B981" />
+            <circle cx="32" cy="44" r="3" fill="#FFFFFF" />
+          </svg>
+        );
       default:
         return (
           <span className="font-bold text-white leading-none">

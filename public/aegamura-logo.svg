@@ -1,0 +1,21 @@
+<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="aeBg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#171c28"/>
+            <stop offset="100%" stop-color="#090c12"/>
+          </linearGradient>
+          <linearGradient id="aeFacet1" x1="12" y1="48" x2="36" y2="12" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ef4444"/>
+            <stop offset="55%" stop-color="#3b82f6"/>
+            <stop offset="100%" stop-color="#60a5fa"/>
+          </linearGradient>
+          <linearGradient id="aeFacet2" x1="32" y1="14" x2="52" y2="48" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#10b981"/>
+            <stop offset="100%" stop-color="#f59e0b"/>
+          </linearGradient>
+        </defs>
+        <rect width="64" height="64" rx="18" fill="url(#aeBg)"/>
+        <path d="M12 46L28.5 14H35.5L26 34.5H34.5L31.5 41H23L20.5 46H12Z" fill="url(#aeFacet1)"/>
+        <path d="M35.5 14L52 46H43.5L38.2 35.5H45.2L41.8 29H35L31.2 21.5L35.5 14Z" fill="url(#aeFacet2)"/>
+        <circle cx="32" cy="44" r="3" fill="#ffffff"/>
+      </svg>

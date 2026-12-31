@@ -237,6 +237,7 @@ import GamuraLoomPage from "./components/GamuraLoomPage";
 import GamuraChessPage from "./components/GamuraChessPage";
 import GamuraBottleShooterPage from "./components/GamuraBottleShooterPage";
 import AxiomProPage from "./components/AxiomProPage";
+import AegamuraPage from "./components/AegamuraPage";
 import {
   UNIVERSE_APPS_EVENT,
   UNIVERSE_APPS_KEY,
@@ -9105,6 +9106,7 @@ export default function App() {
   | "gamura-chess"
   | "gamura-bottle-shooter"
   | "axiom-pro"
+  | "aegamura"
   | "feedback"
   | "privacy"
   | "terms"
@@ -9211,6 +9213,9 @@ export default function App() {
     "acalc",
     "axiom-pro",
     "axiompro",
+    "aegamura",
+    "ae",
+    "aegamura-by-gamura",
     "cgpic",
     "cg-pic",
     "claim",
@@ -9465,6 +9470,13 @@ export default function App() {
       normalizedLower === "axiompro"
     ) {
       return { page: "axiom-pro", claimed: null, shortSlug: null, prefillHandle: "" };
+    }
+    if (
+      normalizedLower === "aegamura" ||
+      normalizedLower === "ae" ||
+      normalizedLower === "aegamura-by-gamura"
+    ) {
+      return { page: "aegamura", claimed: null, shortSlug: null, prefillHandle: "" };
     }
     if (lower === "claim") return { page: "claim", claimed: null, shortSlug: null, prefillHandle: handleParam };
     if (lower === "privacy") return { page: "privacy", claimed: null, shortSlug: null, prefillHandle: "" };
@@ -14293,6 +14305,21 @@ ${targetContext}`;
   if (currentPage === "axiom-pro") {
     return (
       <AxiomProPage
+        onBackHome={() => {
+          window.history.pushState({}, "", "/");
+          setCurrentPage("home");
+        }}
+        onBackStore={() => {
+          window.history.pushState({}, "", "/launch");
+          setCurrentPage("launch");
+        }}
+      />
+    );
+  }
+
+  if (currentPage === "aegamura") {
+    return (
+      <AegamuraPage
         onBackHome={() => {
           window.history.pushState({}, "", "/");
           setCurrentPage("home");

@@ -27,6 +27,7 @@ interface LaunchLivePreviewModalProps {
 }
 
 const FEATURED_PREVIEW_IDS = [
+  "aegamura",
   "axiom-pro",
   "gamura-bottle-shooter",
   "gamura-chess",
@@ -65,6 +66,7 @@ export default function LaunchLivePreviewModal({
 }: LaunchLivePreviewModalProps) {
   const [deviceMode, setDeviceMode] = useState<"mobile" | "desktop">(() =>
     [
+      "aegamura",
       "axiom-pro",
       "gamura-bottle-shooter",
       "gamura-chess",
@@ -115,6 +117,7 @@ export default function LaunchLivePreviewModal({
     setPreviewSurface(next.url.startsWith("/") ? "live" : "showcase");
     if (
       [
+        "aegamura",
         "axiom-pro",
         "gamura-bottle-shooter",
         "gamura-chess",

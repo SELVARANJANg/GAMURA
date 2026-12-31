@@ -803,6 +803,7 @@ export default function GamuraStoreLaunch({
       app.id === "gamura-chess" ||
       app.id === "gamura-bottle-shooter" ||
       app.id === "axiom-pro" ||
+      app.id === "aegamura" ||
       app.id === "gamura-chat" ||
       app.id === "gamura-carom" ||
       isExternalDirectLaunch;
@@ -825,7 +826,8 @@ export default function GamuraStoreLaunch({
         app.id === "gamura-loom" ||
         app.id === "gamura-chess" ||
         app.id === "gamura-bottle-shooter" ||
-        app.id === "axiom-pro"
+        app.id === "axiom-pro" ||
+        app.id === "aegamura"
       ) {
         window.location.assign(app.url);
       } else if (
@@ -1152,6 +1154,7 @@ export default function GamuraStoreLaunch({
       app.id === "gamura-chess" ||
       app.id === "gamura-bottle-shooter" ||
       app.id === "axiom-pro" ||
+      app.id === "aegamura" ||
       app.id === "gamura-chat" ||
       app.id === "gamura-carom" ? (
       <a
@@ -1637,6 +1640,7 @@ export default function GamuraStoreLaunch({
                       app.id === "gamura-chess" ||
                       app.id === "gamura-bottle-shooter" ||
                       app.id === "axiom-pro" ||
+                      app.id === "aegamura" ||
                       app.id === "gamura-chat" ||
                       app.id === "gamura-carom" ? (
                       <a
@@ -1766,6 +1770,7 @@ export default function GamuraStoreLaunch({
                   </div>
                   <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
                     {[
+                      "aegamura",
                       "axiom-pro",
                       "gamura-bottle-shooter",
                       "gamura-chess",
