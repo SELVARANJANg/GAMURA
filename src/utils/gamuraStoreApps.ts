@@ -44,6 +44,7 @@ export type StoreIconKind =
   | "bottle"
   | "axiom"
   | "aegamura"
+  | "aegalaxy"
   | "letter";
 
 export interface StoreAppItem {
@@ -144,6 +145,7 @@ export const GAMURA_BOTTLE_SHOOTER_LOGO_URL =
   "/gamura-bottle-shooter-logo.png";
 export const AXIOM_PRO_LOGO_URL = "/axiom-pro-logo.svg";
 export const AEGAMURA_LOGO_URL = "/aegamura-logo.svg";
+export const AEGALAXY_LOGO_URL = "/aegalaxy-logo.svg";
 
 const driveLogo = (id: string) => ({
   logoUrl: `https://lh3.googleusercontent.com/d/${id}=w512`,
@@ -1044,6 +1046,26 @@ export const BUILTIN_STORE_APPS: StoreAppItem[] = [
     age: "3+",
     dl: "0",
     size: "Web · 0.15 MB",
+    isBuiltin: true,
+  },
+  {
+    id: "aegalaxy",
+    name: "Aegalaxy By GAMURA",
+    cat: "Tools",
+    tag: "74 free everyday tools across Money, Convert, Study, Text, Time, Security, Create, Fun & Calm",
+    desc: "Fast, zero-storage toolbox with 74 browser-side utilities including Fair Split, EMI Planner, Compound Growth, Scientific Calculator, Unit & Base Converters, CGPA & Attendance Planners, Photo Shrinker, SHA Fingerprint, Password Maker, Sketch Pad, Pomodoro, Focus Noise, Read Aloud, and more. No account, no API keys, nothing saved.",
+    url: "/aegalaxy",
+    c1: "#0B1026",
+    c2: "#B4307A",
+    iconKind: "aegalaxy",
+    logoUrl: AEGALAXY_LOGO_URL,
+    logoBg: "#0b1026",
+    logoFit: "cover",
+    rating: 0,
+    version: "1.0",
+    age: "3+",
+    dl: "0",
+    size: "Web · 0.05 MB",
     isBuiltin: true,
   },
 ];

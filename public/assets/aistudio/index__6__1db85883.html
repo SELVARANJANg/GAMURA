@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>AEGALAXY by GAMURA</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%233b2a8c'/%3E%3Cpath d='M26 78L50 22L74 78M36 60H64' fill='none' stroke='white' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--text:#1d1d1f;--muted:#6e6e73;--line:#d2d2d7;--blue:#0071e3}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#f5f5f7;--muted:#98989d;--line:#38383a;--blue:#0a84ff}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;padding:env(safe-area-inset-top) 16px 48px}
+main{max-width:920px;margin:auto}
+header{text-align:center;padding:40px 0 24px}
+.logo{width:168px;height:168px;filter:drop-shadow(0 16px 32px #5e5ce666)}
+nav{position:sticky;top:0;z-index:5;display:flex;justify-content:center;gap:8px;padding:10px 0;background:var(--bg)}
+nav a,.chips button{color:var(--text);text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:7px 16px;font-size:14px;width:auto;font-weight:600;white-space:nowrap}
+nav a[aria-current],.chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 0}
+.page{background:var(--card);border-radius:24px;padding:24px;margin-top:16px}
+.page h2{margin-bottom:10px}.page h3{margin:18px 0 4px;font-size:17px}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.keys button{margin:0;min-height:56px;font-size:20px}
+.swatch{height:120px;border-radius:16px;margin-top:12px}
+.pad{background:#fff;touch-action:none;width:100%}
+.task{display:flex;gap:10px;align-items:center;color:var(--text);font-size:16px}.task input{width:20px;height:20px}
+.task input:checked+span{text-decoration:line-through;opacity:.6}
+[hidden]{display:none!important}
+h1{font-size:clamp(34px,8vw,56px);letter-spacing:-.03em;margin-top:12px}
+p{color:var(--muted)}
+input,select,textarea,button{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;width:100%}
+textarea{min-height:110px;resize:vertical}
+button{cursor:pointer;background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600;transition:transform .15s}
+button:active{transform:scale(.97)}
+input[type=color]{height:48px;padding:4px}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:16px}
+.card{background:var(--card);color:var(--text);border:0;border-radius:22px;padding:18px;text-align:left;font-weight:600;min-height:128px}
+.card span{display:block;font-size:30px;margin-bottom:10px}
+.card small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+dialog{margin:auto;width:min(520px,calc(100% - 24px));max-height:88vh;border:1px solid var(--line);border-radius:28px;background:var(--bg);color:var(--text);padding:22px}
+dialog::backdrop{background:#0008;backdrop-filter:blur(14px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.top button{width:auto;border-radius:99px;padding:6px 16px}
+.out{margin-top:14px;padding:16px;background:var(--card);border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;text-align:center}
+.big{font-size:44px;font-weight:700;letter-spacing:-.02em}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+canvas,img.prev{max-width:100%;display:block;margin:14px auto 0;border-radius:16px}
+footer{text-align:center;margin-top:40px;font-size:13px;color:var(--muted)}
+.full{position:fixed;inset:0;z-index:9;display:grid;place-items:center;font-size:20px}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="#home">Tools</a><a href="#about">About</a><a href="#terms">Terms</a></nav>
+<section id="home">
+<header>
+<svg class="logo" viewBox="0 0 240 240" role="img" aria-label="AEGALAXY by GAMURA logo">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b1026"/><stop offset=".55" stop-color="#3b2a8c"/><stop offset="1" stop-color="#b4307a"/></linearGradient></defs>
+<rect width="240" height="240" rx="54" fill="url(#g)"/>
+<g fill="none" stroke="#fff"><ellipse cx="120" cy="82" rx="76" ry="25" transform="rotate(-18 120 82)" stroke-width="4" opacity=".65"/><path d="M88 118L120 42L152 118M101 93H139" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g fill="#fff"><circle cx="187" cy="55" r="7"/><circle cx="52" cy="47" r="3"/><circle cx="196" cy="112" r="2.5"/><circle cx="46" cy="124" r="2"/></g>
+<g fill="#fff" font-family="-apple-system,Segoe UI,Arial,sans-serif" text-anchor="middle"><text x="120" y="171" font-size="31" font-weight="800" textLength="180" lengthAdjust="spacingAndGlyphs">AEGALAXY</text><text x="120" y="201" font-size="15" font-weight="600" letter-spacing="3" opacity=".85">BY GAMURA</text></g>
+</svg>
+<h1>AEGALAXY</h1>
+<p>by GAMURA · <span id="count"></span> tools. Free for everyone. Nothing saved.</p>
+</header>
+<input id="search" type="search" placeholder="Search tools" aria-label="Search tools">
+<div class="chips" id="chips"></div>
+<div id="grid"></div>
+</section>
+<section id="about" class="page" hidden>
+<h2>About AEGALAXY</h2>
+<p>AEGALAXY by GAMURA is a free toolbox of everyday tools for students, workers and families anywhere in the world.</p>
+<h3>What makes it simple</h3><p>No account, no API keys and no saved data. Open a tool, use it, close it. What you type is cleared.</p>
+<h3>Made by</h3><p>GAMURA, founded by Selvaranjan Ganthi (Ranjan) in Chennai, India.</p>
+</section>
+<section id="terms" class="page" hidden>
+<h2>Terms and Conditions</h2><p>Effective 1 January 2027. By using AEGALAXY you agree to these terms.</p>
+<h3>1. Free use</h3><p>The app is free for personal, study and work use.</p>
+<h3>2. Your data</h3><p>The app does not store or send what you type or the files you choose. Processing happens in your browser. The company that hosts this website may keep normal technical logs such as IP address and time of visit. Read Aloud uses your device or browser speech service, which has its own privacy rules.</p>
+<h3>3. Accuracy</h3><p>Results are estimates and may contain mistakes. Money, marks and health related tools are not financial, academic or medical advice. Check important results yourself.</p>
+<h3>4. Safe use</h3><p>Do not use the app for anything unlawful or to harm others. Keep volume comfortable when using sound tools.</p>
+<h3>5. No warranty</h3><p>The app is provided as it is, without warranty. To the extent the law allows, GAMURA is not liable for loss caused by using it.</p>
+<h3>6. Changes</h3><p>Tools and terms may change. The date above shows the current version.</p>
+</section>
+<footer>No storage. No API keys. No accounts. © 2027 GAMURA.</footer>
+</main>
+<dialog id="dlg"><div class="top"><h2 id="title"></h2><button id="close">Done</button></div><p id="desc"></p><div id="body"></div></dialog>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const body=$("#body"),dlg=$("#dlg");
+let cleanups=[],ac;
+
+function el(tag,props={},parent=body){const e=Object.assign(document.createElement(tag),props);parent.appendChild(e);return e}
+function field(label,type="text",value=""){el("label",{textContent:label});const i=el(type==="area"?"textarea":"input");if(type!=="area")i.type=type;i.value=value;i.setAttribute("aria-label",label);return i}
+function pick(label,options){el("label",{textContent:label});const s=el("select");options.forEach(o=>el("option",{textContent:o},s));return s}
+function btn(text,fn,parent=body){const b=el("button",{textContent:text,type:"button",onclick:fn},parent);if(parent===body)b.style.marginTop="12px";return b}
+const out=(t="")=>el("div",{className:"out",textContent:t});
+function every(ms,fn){const id=setInterval(fn,ms);const stop=()=>clearInterval(id);cleanups.push(stop);return stop}
+function audio(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();return ac}
+function beep(freq,start,dur,vol=.2){const a=audio(),o=a.createOscillator(),g=a.createGain();o.frequency.value=freq;g.gain.value=vol;o.connect(g).connect(a.destination);o.start(a.currentTime+start);o.stop(a.currentTime+start+dur);cleanups.push(()=>{try{o.stop()}catch(e){}})}
+function rand(n){const limit=Math.floor(4294967296/n)*n,a=new Uint32Array(1);do crypto.getRandomValues(a);while(a[0]>=limit);return a[0]%n}
+const num=i=>parseFloat(i.value);
+const copy=t=>navigator.clipboard?.writeText(t).catch(()=>alert("Copy this: "+t));
+const clock=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+
+const tools=[
+["🫁","Breath Pacer","Calm down with box breathing.",()=>{const o=out("Press start");o.classList.add("big");let stop;btn("Start / Stop",()=>{if(stop){stop();stop=null;o.textContent="Press start";return}let t=0;const show=()=>{o.textContent=["Inhale","Hold","Exhale","Hold"][Math.floor(t/4)%4]+" "+(4-t%4);t++};show();stop=every(1000,show)})}],
+
+["🎡","Decision Wheel","Can't choose? Let chance pick.",()=>{const i=field("One option per line","area","Study\nSleep\nPlay");const o=out("?");o.classList.add("big");let stop;btn("Spin",()=>{const list=i.value.split("\n").map(x=>x.trim()).filter(Boolean);if(!list.length){o.textContent="Add options";return}if(stop)stop();let n=0;stop=every(80,()=>{o.textContent=list[rand(list.length)];if(++n>20)stop()})})}],
+
+["🧾","Fair Split","Split a bill by what each person had.",()=>{const i=field("Name and amount, one per line","area","Asha 250\nRavi 400\nMeena 180"),x=field("Tax, tip and shared charges","number","90"),o=out();btn("Split",()=>{const rows=i.value.split("\n").map(l=>l.trim().match(/^(.+?)\s+(\d+(?:\.\d+)?)$/)).filter(Boolean);const sum=rows.reduce((s,r)=>s+ +r[2],0),extra=num(x)||0;o.textContent=sum?rows.map(r=>r[1]+": "+(+r[2]+extra*r[2]/sum).toFixed(2)).join("\n")+"\nTotal: "+(sum+extra).toFixed(2):"Use the format: Name 100"})}],
+
+["🟩","Life in Weeks","See your life as small squares.",()=>{const d=field("Birth date","date"),o=out("Each square is 1 week. 90 years shown."),c=el("canvas",{width:520,height:900});btn("Show",()=>{const w=Math.floor((Date.now()-new Date(d.value))/6048e5);if(!(w>=0)){o.textContent="Choose a past date";return}const g=c.getContext("2d");g.clearRect(0,0,520,900);for(let k=0;k<4680;k++){g.fillStyle=k<w?"#0a84ff":"#8884";g.fillRect(k%52*10,Math.floor(k/52)*10,8,8)}o.textContent=w.toLocaleString()+" weeks lived"})}],
+
+["🌍","Meeting Finder","Find a fair time across the world.",()=>{const zones=["Asia/Kolkata","Asia/Dubai","Asia/Singapore","Asia/Tokyo","Europe/London","Europe/Paris","America/New_York","America/Los_Angeles","Australia/Sydney"];const z=pick("Other person's city",zones);z.value="Europe/London";const o=out();const run=()=>{const rows=[];const f=(t,zone)=>t.toLocaleTimeString("en-US",{timeZone:zone,hour:"numeric",minute:"2-digit"});for(let h=8;h<=21;h++){const t=new Date();t.setHours(h,0,0,0);const[a,b]=new Intl.DateTimeFormat("en-GB",{timeZone:z.value,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(t).split(":").map(Number),m=a*60+b;if(m>=480&&m<=1260)rows.push("You "+f(t)+"  →  Them "+f(t,z.value))}o.textContent=rows.join("\n")||"No overlap between 8 AM and 9 PM"};z.onchange=run;run()}],
+
+["🔐","Passphrase Forge","Strong passwords you can remember.",()=>{const words="amber anchor apple arrow bamboo beacon bison breeze cactus candle canyon castle cedar cherry cloud cobalt comet copper coral cosmos crane crystal dawn delta desert dolphin dragon eagle ember falcon fern flame forest fossil galaxy garden ginger glacier granite harbor hazel heron honey horizon island ivory jade jasmine jungle kite lagoon lantern lemon lily lotus lunar mango maple marble meadow meteor mint monsoon mosaic nebula nectar nickel ocean olive onyx orbit orchid otter panda papaya pearl pebble pepper phoenix pine planet plum prism quartz quill rabbit rain raven reef river rocket ruby saffron sage sapphire shadow silver sky snow solar sparrow spice spruce star stone storm summit sunset tiger timber topaz tulip tundra turtle valley velvet violet walnut wave willow winter wolf yarrow zebra zenith zephyr".split(" ");const o=out();const make=()=>{o.textContent=Array.from({length:6},()=>words[rand(words.length)]).join("-")+"-"+rand(100)};btn("New passphrase",make);btn("Copy",()=>copy(o.textContent));make()}],
+
+["🥁","Tap Tempo","Tap the beat and get the BPM.",()=>{const o=out("Tap");o.classList.add("big");let taps=[];btn("TAP",()=>{const n=performance.now();if(taps.length&&n-taps.at(-1)>2500)taps=[];taps.push(n);taps=taps.slice(-8);if(taps.length>1)o.textContent=Math.round(60000*(taps.length-1)/(n-taps[0]))+" BPM"}).style.height="120px"}],
+
+["📡","Morse Signal","Turn words into sound and light.",()=>{const i=field("Message","text","SOS"),o=out();const M={a:".-",b:"-...",c:"-.-.",d:"-..",e:".",f:"..-.",g:"--.",h:"....",i:"..",j:".---",k:"-.-",l:".-..",m:"--",n:"-.",o:"---",p:".--.",q:"--.-",r:".-.",s:"...",t:"-",u:"..-",v:"...-",w:".--",x:"-..-",y:"-.--",z:"--..",0:"-----",1:".----",2:"..---",3:"...--",4:"....-",5:".....",6:"-....",7:"--...",8:"---..",9:"----."};let timers=[];const stop=()=>{timers.forEach(clearTimeout);timers=[];o.style.background=""};cleanups.push(stop);btn("Play",()=>{stop();const code=[...i.value.toLowerCase()].map(c=>c===" "?"/":M[c]||"").join(" ");o.textContent=code;let t=0;const u=.12;for(const s of code){if(s==="."||s==="-"){const d=s==="."?u:u*3;beep(650,t,d);timers.push(setTimeout(()=>o.style.background="#ffd60a",t*1000),setTimeout(()=>o.style.background="",(t+d)*1000));t+=d+u}else t+=s===" "?u*2:u*2}})}],
+
+["🌧️","Focus Noise","Soft noise to block distractions.",()=>{const type=pick("Sound",["Brown (deep)","White (bright)"]),vol=field("Volume","range","30");let src,gain;const stop=()=>{if(src){src.stop();src=null}};cleanups.push(stop);vol.oninput=()=>{if(gain)gain.gain.value=vol.value/100};const play=()=>{stop();const a=audio(),buf=a.createBuffer(1,a.sampleRate*4,a.sampleRate),d=buf.getChannelData(0);let last=0;for(let k=0;k<d.length;k++){const w=Math.random()*2-1;if(type.selectedIndex===0){last=(last+.02*w)/1.02;d[k]=last*3.5}else d[k]=w*.3}src=a.createBufferSource();src.buffer=buf;src.loop=true;gain=a.createGain();gain.gain.value=vol.value/100;src.connect(gain).connect(a.destination);src.start()};btn("Play",play);btn("Stop",stop);type.onchange=()=>{if(src)play()}}],
+
+["⏳","Day Countdown","How long until your big day?",()=>{const d=field("Target date","date"),o=out("Pick a date");o.classList.add("big");d.onchange=()=>{if(!d.value){o.textContent="Pick a date";return}const n=Math.round((new Date(d.value+"T00:00")-new Date().setHours(0,0,0,0))/864e5);o.textContent=n>0?n+" days left":n===0?"Today!":-n+" days ago"}}],
+
+["✍️","Word Lens","Count words, reading and speaking time.",()=>{const i=field("Paste your text","area"),o=out("0 words");i.oninput=()=>{const w=i.value.trim().split(/\s+/).filter(Boolean).length;o.textContent=w+" words · "+i.value.length+" characters\nRead: "+clock(Math.ceil(w/230*60))+" · Speak: "+clock(Math.ceil(w/130*60))};btn("Remove extra spaces",()=>{i.value=i.value.replace(/[ \t]+/g," ").replace(/\n\s*\n+/g,"\n\n").trim();i.oninput()})}],
+
+["🔥","Worry Shredder","Type a worry. Watch it disappear.",()=>{const i=field("What is bothering you?","area"),o=out("It never leaves this screen.");btn("Shred it",()=>{if(!i.value)return;const stop=every(30,()=>{i.value=i.value.slice(0,-Math.max(1,Math.ceil(i.value.length/40)));if(!i.value){stop();o.textContent="Gone. Take one slow breath."}})})}],
+
+["⚖️","Better Deal","Which pack is really cheaper?",()=>{const a=field("A: price","number"),b=field("A: quantity (g, ml, pieces)","number"),c=field("B: price","number"),d=field("B: quantity (same unit)","number"),o=out();btn("Compare",()=>{const x=num(a)/num(b),y=num(c)/num(d);if(!(x>0&&y>0&&isFinite(x+y))){o.textContent="Fill all four boxes";return}o.textContent=x===y?"Same value":(x<y?"A":"B")+" is "+((1-Math.min(x,y)/Math.max(x,y))*100).toFixed(1)+"% cheaper per unit"})}],
+
+["💼","Work-Hour Price","What a purchase costs in your time.",()=>{const p=field("Item price","number"),s=field("Monthly income","number"),h=field("Work hours per month","number","176"),o=out();btn("Calculate",()=>{const v=num(p)*num(h)/num(s);o.textContent=v>0&&isFinite(v)?v.toFixed(1)+" hours of work\n"+(v/8).toFixed(1)+" work days":"Fill all boxes"})}],
+
+["👁️","Contrast Check","Can people read your colors?",()=>{const a=field("Text color","color","#1d1d1f"),b=field("Background","color","#ffffff"),o=out("Sample text");const lum=h=>{const [r,g,bl]=[1,3,5].map(k=>{const v=parseInt(h.slice(k,k+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*bl};const run=()=>{const [x,y]=[lum(a.value),lum(b.value)].sort((m,n)=>n-m),r=(x+.05)/(y+.05);o.style.color=a.value;o.style.background=b.value;o.textContent="Sample text\n"+r.toFixed(2)+":1 · "+(r>=7?"Excellent (AAA)":r>=4.5?"Good (AA)":r>=3?"Large text only":"Hard to read")};a.oninput=b.oninput=run;run()}],
+
+["🎨","Name Palette","Every word has its own colors.",()=>{const i=field("Your name or any word","text","AEGALAXY"),box=el("div",{className:"out"});const run=()=>{box.textContent="";let h=0;for(const c of i.value)h=(h*31+c.codePointAt(0))>>>0;[0,30,180,210,330].forEach((s,k)=>{const color="hsl("+(h+s)%360+" 70% "+(40+k*8)+"%)";const b=btn(color,()=>copy(color),box);b.style.cssText="background:"+color+";border:0;margin:4px 0;text-shadow:0 1px 3px #000"})};i.oninput=run;run();el("p",{textContent:"Tap a color to copy it."})}],
+
+["🎓","Pass Mark Finder","Marks you need in the final exam.",()=>{const a=field("Internal marks you scored","number"),b=field("Internal maximum","number","25"),c=field("External maximum","number","75"),t=field("Target total percentage","number","50"),m=field("Minimum external percentage","number","40"),o=out();btn("Find",()=>{const v=[a,b,c,t,m].map(num);if(v.some(x=>!(x>=0))||v[0]>v[1]){o.textContent="Check your numbers";return}const need=Math.ceil(Math.max(v[3]*(v[1]+v[2])/100-v[0],v[4]*v[2]/100)-1e-9);o.textContent=need>v[2]?"Not reachable: needs "+need+"/"+v[2]:"You need "+need+" out of "+v[2]})}],
+
+["🖼️","Photo Shrinker","Make photos smaller, on your device.",()=>{const f=field("Choose a photo","file"),w=field("Maximum width (pixels)","number","1280"),q=field("Quality (10 to 100)","number","75"),o=out("Your photo is never uploaded.");f.accept="image/*";let urls=[],link,prev;const free=()=>{urls.forEach(URL.revokeObjectURL);urls=[]};cleanups.push(free);btn("Shrink",()=>{const file=f.files[0];if(!file){o.textContent="Choose a photo first";return}const img=new Image(),src=URL.createObjectURL(file);urls.push(src);img.onerror=()=>o.textContent="This image format is not supported";img.onload=()=>{const k=Math.min(1,(num(w)||1280)/img.width),c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);c.toBlob(blob=>{const u=URL.createObjectURL(blob);urls.push(u);o.textContent=Math.round(file.size/1024)+" KB → "+Math.round(blob.size/1024)+" KB";prev?.remove();link?.remove();prev=el("img",{className:"prev",src:u,alt:"Result"});link=el("a",{href:u,download:"aegalaxy-photo.jpg",textContent:"Download photo"});link.style.cssText="display:block;text-align:center;color:var(--blue);padding:12px"},"image/jpeg",Math.min(100,Math.max(10,num(q)||75))/100)};img.src=src})}],
+
+["🔊","Read Aloud","Let your device read any text.",()=>{const i=field("Text","area","Welcome to AEGALAXY"),r=field("Speed","range","10");r.min=5;r.max=20;r.value=10;const stop=()=>window.speechSynthesis?.cancel();cleanups.push(stop);btn("Speak",()=>{if(!window.speechSynthesis){out("Not supported on this browser");return}stop();const u=new SpeechSynthesisUtterance(i.value);u.rate=r.value/10;speechSynthesis.speak(u)});btn("Stop",stop)}],
+
+["🎤","Speech Timer","Green, yellow, red for presentations.",()=>{const m=field("Speech length (minutes)","number","3"),o=out("0:00");o.classList.add("big");let stop;const reset=()=>{if(stop)stop();stop=null;o.style.background="";o.style.color=""};btn("Start",()=>{const total=(num(m)||3)*60,start=Date.now();reset();stop=every(250,()=>{const s=Math.floor((Date.now()-start)/1000),p=s/total;o.textContent=clock(s);o.style.background=p>=1?"#ff3b30":p>=.8?"#ffd60a":p>=.5?"#30d158":"";o.style.color=p>=.5?"#000":""})});btn("Stop",reset)}],
+
+["💡","Soft Lamp","Turn your screen into a night light.",()=>{const c=field("Light color","color","#ffd9a0");btn("Turn on",()=>{const d=el("div",{className:"full",textContent:"Tap to turn off"},dlg);d.style.cssText="background:"+c.value+";color:#0006";d.onclick=()=>d.remove();cleanups.push(()=>d.remove())})}]
+];
+
+/* ---------- helpers ---------- */
+const fmt=n=>Number.isFinite(n)?(+n.toPrecision(10)).toLocaleString("en-US",{maximumFractionDigits:6}):"—";
+const val=i=>i.value.trim()===""?NaN:Number(i.value);
+function live(inputs,fn){const o=out();const run=()=>{try{o.textContent=fn()}catch(e){o.textContent=e.message||"Check your input"}};inputs.forEach(i=>{i.addEventListener("input",run);i.addEventListener("change",run)});run();return o}
+const need=(ok,msg="Fill in all boxes with valid numbers")=>{if(!ok)throw new Error(msg)};
+function converter(units){return()=>{const names=Object.keys(units),v=field("Value","number","1"),a=pick("From",names),b=pick("To",names);b.selectedIndex=1;live([v,a,b],()=>{need(Number.isFinite(val(v)),"Enter a value");return fmt(val(v)*units[a.value]/units[b.value])+" "+b.value})}}
+function textTool(sample,actions){return()=>{const i=field("Text","area",sample),o=el("div",{className:"out"});Object.entries(actions).forEach(([name,fn])=>btn(name,()=>{try{o.textContent=fn(i.value)}catch(e){o.textContent="That input is not valid"}}));body.appendChild(o);btn("Copy result",()=>copy(o.textContent))}}
+const lines=t=>t.split("\n").map(x=>x.trim()).filter(Boolean);
+const bytes64=t=>btoa(Array.from(new TextEncoder().encode(t),b=>String.fromCharCode(b)).join(""));
+const from64=t=>new TextDecoder("utf-8",{fatal:true}).decode(Uint8Array.from(atob(t.trim()),c=>c.charCodeAt(0)));
+const day=v=>{need(v,"Choose the date");return new Date(v+"T00:00:00Z")};
+const iso=d=>d.toISOString().slice(0,10);
+const today=()=>{const d=new Date();return iso(new Date(d-d.getTimezoneOffset()*6e4))};
+function calc(src){const t=src.replace(/\s/g,"");let p=0;
+const eat=c=>t[p]===c&&++p;
+const expr=()=>{let v=term();for(;;){if(eat("+"))v+=term();else if(eat("-"))v-=term();else return v}};
+const term=()=>{let v=unary();for(;;){if(eat("*"))v*=unary();else if(eat("/"))v/=unary();else if(eat("%"))v%=unary();else return v}};
+const unary=()=>eat("-")?-unary():eat("+")?unary():power();
+const power=()=>{const v=atom();return eat("^")?v**unary():v};
+const atom=()=>{if(eat("(")){const v=expr();need(eat(")"),"Missing )");return v}const f=/^(sqrt|sin|cos|tan|log|ln)/.exec(t.slice(p));if(f){p+=f[0].length;const x=atom(),r=Math.PI/180;return{sqrt:Math.sqrt,sin:a=>Math.sin(a*r),cos:a=>Math.cos(a*r),tan:a=>Math.tan(a*r),log:Math.log10,ln:Math.log}[f[0]](x)}if(t.startsWith("pi",p)){p+=2;return Math.PI}const m=/^(\d+\.?\d*|\.\d+)/.exec(t.slice(p));need(m,"Check the expression");p+=m[0].length;return +m[0]};
+const v=expr();need(p===t.length,"Check the expression");need(Number.isFinite(v),"Result is not a number");return v}
+
+/* ---------- more tools ---------- */
+const more=[
+["🧮","Scientific Calculator","Brackets, powers, roots and trig (degrees).",()=>{const i=field("Expression","text","(12+8)*3^2/4");live([i],()=>fmt(calc(i.value)))}],
+["％","Percentage Lab","Percent of, ratio and change.",()=>{const a=field("A","number","20"),b=field("B","number","150");live([a,b],()=>{const x=val(a),y=val(b);need(Number.isFinite(x+y));return x+"% of "+y+" = "+fmt(x*y/100)+"\n"+x+" is "+fmt(x/y*100)+"% of "+y+"\nChange from A to B: "+fmt((y-x)/Math.abs(x)*100)+"%"})}],
+["🏷️","Discount Finder","Final price after discount and tax.",()=>{const p=field("Price","number","999"),d=field("Discount %","number","20"),t=field("Tax %","number","0");live([p,d,t],()=>{const a=val(p),b=val(d),c=val(t);need(a>=0&&b>=0&&b<=100&&c>=0);const net=a*(1-b/100);return"Pay "+fmt(net*(1+c/100))+"\nYou save "+fmt(a-net)})}],
+["🏦","EMI Planner","Monthly loan payment and total interest.",()=>{const p=field("Loan amount","number","500000"),r=field("Yearly interest %","number","9"),n=field("Months","number","60");live([p,r,n],()=>{const P=val(p),i=val(r)/1200,N=val(n);need(P>0&&i>=0&&N>0);const e=i?P*i*(1+i)**N/((1+i)**N-1):P/N;return"EMI "+e.toFixed(2)+"\nInterest "+(e*N-P).toFixed(2)+"\nTotal "+(e*N).toFixed(2)})}],
+["📈","Compound Growth","See how savings grow.",()=>{const p=field("Start amount","number","10000"),m=field("Monthly saving","number","1000"),r=field("Yearly return % (assumed)","number","8"),y=field("Years","number","10");live([p,m,r,y],()=>{const P=val(p),M=val(m),i=val(r)/1200,n=val(y)*12;need(P>=0&&M>=0&&i>=0&&n>0);const f=(1+i)**n,total=P*f+(i?M*(f-1)/i:M*n);return"Value "+total.toFixed(2)+"\nYou put in "+(P+M*n).toFixed(2)})}],
+["🎯","Savings Goal","When will you reach your target?",()=>{const g=field("Target amount","number","50000"),h=field("Already saved","number","5000"),m=field("Save per month","number","3000");live([g,h,m],()=>{const left=val(g)-val(h);need(Number.isFinite(left)&&val(m)>0);if(left<=0)return"Goal reached";const n=Math.ceil(left/val(m));return n+" months\nAbout "+fmt(n/12)+" years"})}],
+["🧾","GST Calculator","Add or remove tax from a price.",()=>{const a=field("Amount","number","1000"),r=field("Tax rate %","number","18"),m=pick("Mode",["Add tax","Amount already includes tax"]);live([a,r,m],()=>{const x=val(a),t=val(r);need(x>=0&&t>=0);const base=m.selectedIndex?x/(1+t/100):x,tax=base*t/100;return"Base "+base.toFixed(2)+"\nTax "+tax.toFixed(2)+"\nTotal "+(base+tax).toFixed(2)})}],
+["📏","Length Converter","Metric and imperial.",converter({metre:1,kilometre:1000,centimetre:.01,millimetre:.001,mile:1609.344,yard:.9144,foot:.3048,inch:.0254})],
+["🏋️","Weight Converter","Kilograms, pounds and more.",converter({kilogram:1,gram:.001,tonne:1000,pound:.45359237,ounce:.028349523125})],
+["🌡️","Temperature","Celsius, Fahrenheit, Kelvin.",()=>{const v=field("Value","number","100"),a=pick("From",["Celsius","Fahrenheit","Kelvin"]),b=pick("To",["Celsius","Fahrenheit","Kelvin"]);b.selectedIndex=1;live([v,a,b],()=>{const x=val(v);need(Number.isFinite(x),"Enter a value");const c=a.selectedIndex===1?(x-32)*5/9:a.selectedIndex===2?x-273.15:x;need(c>=-273.15-1e-9,"Below absolute zero");return fmt(b.selectedIndex===1?c*9/5+32:b.selectedIndex===2?c+273.15:c)+" "+b.value})}],
+["🟦","Area Converter","Land and room sizes.",converter({"square metre":1,"square foot":.09290304,acre:4046.8564224,hectare:10000,"square kilometre":1e6})],
+["🧪","Volume Converter","Litres, gallons, cups.",converter({litre:1,millilitre:.001,"US gallon":3.785411784,"US cup":.2365882365,"cubic metre":1000})],
+["🚀","Speed Converter","km/h, mph, m/s and knots.",converter({"km/h":1/3.6,"m/s":1,mph:.44704,knot:1852/3600})],
+["💽","Data Size","Bytes to terabytes.",converter({byte:1,KB:1024,MB:1024**2,GB:1024**3,TB:1024**4})],
+["⏱️","Time Units","Seconds to years.",converter({second:1,minute:60,hour:3600,day:86400,week:604800,"year (365 days)":31536000})],
+["🔢","Number Bases","Binary, octal, decimal, hex.",()=>{const i=field("Whole number","text","255"),b=pick("Input base",["Decimal","Binary","Octal","Hexadecimal"]);live([i,b],()=>{const base=[10,2,8,16][b.selectedIndex],s=i.value.trim().toLowerCase(),ok="0123456789abcdef".slice(0,base);need(s&&[...s].every(c=>ok.includes(c)),"Not a valid number for this base");let n=0n;for(const c of s)n=n*BigInt(base)+BigInt(ok.indexOf(c));return"Decimal "+n+"\nBinary "+n.toString(2)+"\nOctal "+n.toString(8)+"\nHex "+n.toString(16).toUpperCase()})}],
+["🏛️","Roman Numerals","Convert both ways.",()=>{const i=field("Number (1–3999) or Roman","text","2027");live([i],()=>{const T=[[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]],to=n=>T.reduce((s,[v,r])=>{while(n>=v){s+=r;n-=v}return s},"");const s=i.value.trim().toUpperCase();if(/^\d+$/.test(s)){need(+s>0&&+s<4000,"Use 1 to 3999");return to(+s)}let p=0,n=0;for(const[v,r]of T)while(s.startsWith(r,p)){n+=v;p+=r.length}need(s&&p===s.length&&n<4000&&to(n)===s,"Not a valid Roman numeral");return String(n)})}],
+["🎂","Age Calculator","Exact age and next birthday.",()=>{const b=field("Birth date","date"),t=field("On date","date",today());live([b,t],()=>{const a=day(b.value),z=day(t.value);need(a<=z,"Birth date is after that date");const add=n=>{const y=a.getUTCFullYear(),m=a.getUTCMonth()+n,last=new Date(Date.UTC(y,m+1,0)).getUTCDate();return new Date(Date.UTC(y,m,Math.min(a.getUTCDate(),last)))};let m=(z.getUTCFullYear()-a.getUTCFullYear())*12+z.getUTCMonth()-a.getUTCMonth();if(add(m)>z)m--;const days=Math.round((z-add(m))/864e5);let next=(Math.floor(m/12))*12;if(+add(next)!==+z)next+=12;return Math.floor(m/12)+" years, "+m%12+" months, "+days+" days\nNext birthday in "+Math.round((add(next)-z)/864e5)+" days"})}],
+["📅","Date Difference","Days and weekdays between dates.",()=>{const a=field("Start","date",today()),b=field("End","date",today());live([a,b],()=>{let x=day(a.value),y=day(b.value);if(x>y)[x,y]=[y,x];const n=Math.round((y-x)/864e5);need(n<=200000,"Range is too large");let work=0;for(let k=1;k<=n;k++){const w=new Date(+x+k*864e5).getUTCDay();if(w&&w<6)work++}return n+" days\n"+fmt(n/7)+" weeks\n"+work+" weekdays (Mon–Fri)"})}],
+["➕","Date Adder","Find a date N days away.",()=>{const a=field("Start","date",today()),n=field("Days to add (negative to subtract)","number","90");live([a,n],()=>{need(Number.isInteger(val(n))&&Math.abs(val(n))<1e6,"Enter whole days");const d=new Date(+day(a.value)+val(n)*864e5);return d.toLocaleDateString("en-GB",{timeZone:"UTC",weekday:"long",day:"numeric",month:"long",year:"numeric"})})}],
+["🎓","CGPA Calculator","Credit-weighted grade average.",()=>{const i=field("Credits and grade point, one subject per line","area","4 9\n3 8\n3 10");live([i],()=>{const r=lines(i.value).map(l=>l.split(/[\s,]+/).map(Number));need(r.length&&r.every(x=>x.length===2&&x[0]>0&&x[1]>=0),"Use: credits grade (example 4 9)");const c=r.reduce((s,x)=>s+x[0],0);return"GPA "+(r.reduce((s,x)=>s+x[0]*x[1],0)/c).toFixed(2)+"\nCredits "+c})}],
+["🙋","Attendance Planner","Classes to attend or safely skip.",()=>{const a=field("Classes attended","number","30"),t=field("Classes held","number","45"),g=field("Required %","number","75");live([a,t,g],()=>{const x=val(a),y=val(t),r=val(g)/100;need(x>=0&&y>0&&x<=y&&r>0&&r<1,"Check your numbers");const now=(x/y*100).toFixed(1)+"% now\n";return x/y>=r?now+"You can miss "+Math.floor(x/r-y+1e-9)+" classes":now+"Attend the next "+Math.ceil((r*y-x)/(1-r)-1e-9)+" classes"})}],
+["📊","Statistics","Mean, median, mode and spread.",()=>{const i=field("Numbers separated by spaces or commas","area","4 8 15 16 23 42 8");live([i],()=>{const a=i.value.split(/[\s,]+/).filter(Boolean).map(Number);need(a.length&&a.every(Number.isFinite),"Enter numbers only");const s=[...a].sort((x,y)=>x-y),n=s.length,mean=a.reduce((x,y)=>x+y,0)/n,med=(s[(n-1)>>1]+s[n>>1])/2,f=new Map();s.forEach(x=>f.set(x,(f.get(x)||0)+1));const top=Math.max(...f.values()),mode=top>1?[...f].filter(e=>e[1]===top).map(e=>e[0]).join(", "):"none";return"Count "+n+"\nMean "+fmt(mean)+"\nMedian "+fmt(med)+"\nMode "+mode+"\nRange "+fmt(s[n-1]-s[0])+"\nStd deviation "+fmt(Math.sqrt(a.reduce((x,y)=>x+(y-mean)**2,0)/n))})}],
+["🔍","Prime & Factors","Test a number and factorise it.",()=>{const i=field("Whole number up to 1 trillion","number","360");live([i],()=>{let n=val(i);need(Number.isInteger(n)&&n>1&&n<=1e12,"Enter 2 to 1,000,000,000,000");const f=[];for(let d=2;d*d<=n;d++)while(n%d===0){f.push(d);n/=d}if(n>1)f.push(n);return f.length===1?"Prime number":"Factors: "+f.join(" × ")})}],
+["➗","GCD and LCM","For any list of whole numbers.",()=>{const i=field("Numbers","text","12 18 30");live([i],()=>{const a=i.value.split(/[\s,]+/).filter(Boolean).map(Number);need(a.length>1&&a.every(x=>Number.isInteger(x)&&x>0&&x<=1e9),"Enter 2 or more positive whole numbers");const g=(x,y)=>y?g(y,x%y):x,G=a.reduce((x,y)=>g(x,y));let L=1n;a.forEach(x=>{const b=BigInt(x);let p=L,q=b;while(q)[p,q]=[q,p%q];L=L/p*b});return"GCD "+G+"\nLCM "+L})}],
+["📐","Quadratic Solver","Solve ax² + bx + c = 0.",()=>{const a=field("a","number","1"),b=field("b","number","-5"),c=field("c","number","6");live([a,b,c],()=>{const A=val(a),B=val(b),C=val(c);need(Number.isFinite(A+B+C)&&A!==0,"a must not be zero");const D=B*B-4*A*C,p=-B/(2*A),q=Math.sqrt(Math.abs(D))/Math.abs(2*A);return D>=0?"x = "+fmt(p+q)+"\nx = "+fmt(p-q):"x = "+fmt(p)+" ± "+fmt(q)+"i"})}],
+["🔠","Case Changer","UPPER, lower, Title, camelCase.",textTool("hello galaxy world",{UPPER:t=>t.toUpperCase(),lower:t=>t.toLowerCase(),"Title Case":t=>t.toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()),camelCase:t=>t.toLowerCase().replace(/[^\p{L}\p{N}]+(.)?/gu,(_,c)=>c?c.toUpperCase():"")})],
+["🧹","Line Organizer","Sort, dedupe, shuffle lists.",textTool("mango\napple\nmango\nbanana",{"Sort A–Z":t=>lines(t).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).join("\n"),"Remove duplicates":t=>[...new Set(lines(t))].join("\n"),Shuffle:t=>{const a=lines(t);for(let k=a.length-1;k>0;k--){const j=rand(k+1);[a[k],a[j]]=[a[j],a[k]]}return a.join("\n")}})],
+["🔁","Text Reverser","Flip letters or word order.",textTool("AEGALAXY by GAMURA",{"Reverse letters":t=>Array.from(t).reverse().join(""),"Reverse words":t=>t.trim().split(/\s+/).reverse().join(" ")})],
+["🔎","Find and Replace","Swap every match in one tap.",()=>{const t=field("Text","area","red car, red bike"),f=field("Find","text","red"),r=field("Replace with","text","blue"),o=out();btn("Replace all",()=>{o.textContent=f.value?t.value.split(f.value).join(r.value):"Enter text to find"});btn("Copy result",()=>copy(o.textContent))}],
+["🧬","Base64","Encode and decode text.",textTool("Hello 🌍",{Encode:bytes64,Decode:from64})],
+["🔗","URL Encoder","Safe links and back.",textTool("name=Ranjan & city=Chennai",{Encode:encodeURIComponent,Decode:decodeURIComponent})],
+["{ }","JSON Formatter","Validate, tidy or minify.",textTool('{"app":"AEGALAXY","tools":60}',{Format:t=>JSON.stringify(JSON.parse(t),null,2),Minify:t=>JSON.stringify(JSON.parse(t))})],
+["🛡️","SHA Fingerprint","Hash text on your device.",()=>{const i=field("Text","area","AEGALAXY"),a=pick("Algorithm",["SHA-256","SHA-384","SHA-512"]),o=out();btn("Create hash",async()=>{if(!crypto.subtle){o.textContent="Open the app over HTTPS to use this";return}const h=await crypto.subtle.digest(a.value,new TextEncoder().encode(i.value));o.textContent=Array.from(new Uint8Array(h),b=>b.toString(16).padStart(2,"0")).join("")});btn("Copy",()=>copy(o.textContent))}],
+["🗝️","Password Maker","Random passwords with your rules.",()=>{const n=field("Length (8 to 64)","number","16"),s=pick("Characters",["Letters, numbers, symbols","Letters and numbers","Numbers only"]),o=out();const make=()=>{const L=Math.round(val(n));if(!(L>=8&&L<=64)){o.textContent="Use a length from 8 to 64";return}const sets=["ABCDEFGHJKLMNPQRSTUVWXYZ","abcdefghijkmnopqrstuvwxyz","23456789","!@#$%^&*?-_"];const use=s.selectedIndex===2?["0123456789"]:sets.slice(0,s.selectedIndex?3:4),all=use.join("");const p=use.map(x=>x[rand(x.length)]);while(p.length<L)p.push(all[rand(all.length)]);for(let k=p.length-1;k>0;k--){const j=rand(k+1);[p[k],p[j]]=[p[j],p[k]]}o.textContent=p.join("")};btn("Generate",make);btn("Copy",()=>copy(o.textContent));make()}],
+["🆔","UUID Generator","Unique IDs for your projects.",()=>{const o=out();const make=()=>{const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=Array.from(b,x=>x.toString(16).padStart(2,"0")).join("");o.textContent=h.replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/,"$1-$2-$3-$4-$5")};btn("New ID",make);btn("Copy",()=>copy(o.textContent));make()}],
+["🎲","Dice Roller","Roll any number of dice.",()=>{const n=field("Dice (1–20)","number","2"),s=pick("Sides",["6","4","8","10","12","20","100"]),o=out("Roll the dice");o.classList.add("big");btn("Roll",()=>{const c=Math.round(val(n));if(!(c>=1&&c<=20)){o.textContent="Use 1 to 20 dice";return}const r=Array.from({length:c},()=>rand(+s.value)+1);o.textContent=r.join(" · ")+"\n= "+r.reduce((a,b)=>a+b,0)})}],
+["🪙","Coin Flip","Heads or tails, fairly.",()=>{const o=out("Ready");o.classList.add("big");let h=0,t=0;const s=out("Heads 0 · Tails 0");btn("Flip",()=>{const r=rand(2);r?t++:h++;o.textContent=r?"Tails":"Heads";s.textContent="Heads "+h+" · Tails "+t})}],
+["🎰","Random Number","Any range, fair draw.",()=>{const a=field("Minimum","number","1"),b=field("Maximum","number","100"),o=out("?");o.classList.add("big");btn("Draw",()=>{const x=val(a),y=val(b);o.textContent=Number.isInteger(x)&&Number.isInteger(y)&&y>=x&&y-x<4e9?x+rand(y-x+1):"Check the range"})}],
+["👥","Team Maker","Split people into fair teams.",()=>{const i=field("One name per line","area","Anu\nBala\nCharan\nDevi\nEsha\nFarid"),n=field("Number of teams","number","2"),o=out();btn("Make teams",()=>{const a=lines(i.value),t=Math.round(val(n));if(!(t>=2&&t<=a.length)){o.textContent="Use 2 teams or more, up to the number of people";return}for(let k=a.length-1;k>0;k--){const j=rand(k+1);[a[k],a[j]]=[a[j],a[k]]}o.textContent=Array.from({length:t},(_,k)=>"Team "+(k+1)+": "+a.filter((_,x)=>x%t===k).join(", ")).join("\n")})}],
+["⏲️","Stopwatch","Precise timing with laps.",()=>{const o=out("00:00.0");o.classList.add("big");const L=out("");let total=0,from=0,stop;const now=()=>total+(stop?performance.now()-from:0),show=()=>{const t=Math.floor(now()/100);o.textContent=String(Math.floor(t/600)).padStart(2,"0")+":"+String(Math.floor(t/10)%60).padStart(2,"0")+"."+t%10};btn("Start / Pause",()=>{if(stop){total=now();stop();stop=null}else{from=performance.now();stop=every(50,show)}show()});btn("Lap",()=>{L.textContent+=o.textContent+"\n"});btn("Reset",()=>{if(stop)stop();stop=null;total=0;L.textContent="";show()})}],
+["⌛","Countdown Timer","Rings when time is up.",()=>{const m=field("Minutes","number","5"),o=out("05:00");o.classList.add("big");let stop;const show=s=>o.textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");btn("Start",()=>{const d=Math.round(val(m)*60);if(!(d>0))return;if(stop)stop();audio();const end=Date.now()+d*1000;show(d);stop=every(200,()=>{const s=Math.max(0,Math.ceil((end-Date.now())/1000));show(s);if(!s){stop();[0,.4,.8].forEach(t=>beep(880,t,.3))}})});btn("Stop",()=>{if(stop)stop()})}],
+["🍅","Pomodoro","25 minutes focus, 5 minutes rest.",()=>{const o=out("25:00");o.classList.add("big");const s=out("Focus");let stop;btn("Start",()=>{if(stop)stop();audio();let phase=0,end=Date.now()+15e5;s.textContent="Focus";stop=every(250,()=>{if(Date.now()>=end){phase^=1;end=Date.now()+(phase?3e5:15e5);s.textContent=phase?"Break":"Focus";beep(phase?520:880,0,.6)}const x=Math.ceil((end-Date.now())/1000);o.textContent=String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0")})});btn("Stop",()=>{if(stop)stop()})}],
+["🎼","Metronome","Keep a steady beat.",()=>{const b=field("Beats per minute (30–240)","number","90"),o=out("Ready");o.classList.add("big");let stop;btn("Start",()=>{const t=val(b);if(!(t>=30&&t<=240)){o.textContent="30 to 240";return}if(stop)stop();let n=0;const tick=()=>{const k=n++%4;beep(k?660:990,0,.05);o.textContent=k+1};tick();stop=every(60000/t,tick)});btn("Stop",()=>{if(stop)stop()})}],
+["🎹","Mini Piano","Play one octave.",()=>{const g=el("div",{className:"keys"});["C","C#","D","D#","E","F","F#","G","G#","A","A#","B","C2"].forEach((n,k)=>btn(n,()=>beep(261.6256*2**(k/12),0,.5),g))}],
+["🔳","Color Converter","HEX, RGB and HSL.",()=>{const c=field("Pick a color","color","#5e5ce6");live([c],()=>{const[r,g,b]=[1,3,5].map(k=>parseInt(c.value.slice(k,k+2),16)),[x,y,z]=[r,g,b].map(v=>v/255),M=Math.max(x,y,z),m=Math.min(x,y,z),d=M-m,l=(M+m)/2,s=d?d/(1-Math.abs(2*l-1)):0;let h=d?M===x?((y-z)/d)%6:M===y?(z-x)/d+2:(x-y)/d+4:0;h=Math.round((h*60+360)%360);return c.value.toUpperCase()+"\nrgb("+r+", "+g+", "+b+")\nhsl("+h+", "+Math.round(s*100)+"%, "+Math.round(l*100)+"%)"})}],
+["🌈","Gradient Maker","Design a gradient, copy the CSS.",()=>{const a=field("Start color","color","#0a84ff"),b=field("End color","color","#ff375f"),d=field("Angle","range","135");d.max=360;d.value=135;const o=live([a,b,d],()=>{const css="linear-gradient("+d.value+"deg, "+a.value+", "+b.value+")";setTimeout(()=>sw.style.background=css);return"background: "+css+";"});const sw=el("div",{className:"swatch"});btn("Copy CSS",()=>copy(o.textContent))}],
+["✏️","Sketch Pad","Draw and save as an image.",()=>{const col=field("Pen color","color","#5e5ce6"),w=field("Pen size","range","5");w.min=1;w.max=30;w.value=5;const c=el("canvas",{width:600,height:600,className:"pad"}),g=c.getContext("2d");const clear=()=>{g.fillStyle="#fff";g.fillRect(0,0,600,600)};clear();let on=false;const at=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*600/r.height]};const line=e=>{g.strokeStyle=col.value;g.lineWidth=+w.value;g.lineCap=g.lineJoin="round";g.lineTo(...at(e));g.stroke()};c.onpointerdown=e=>{on=true;c.setPointerCapture(e.pointerId);g.beginPath();g.moveTo(...at(e));line(e)};c.onpointermove=e=>{if(on)line(e)};c.onpointerup=c.onpointercancel=()=>on=false;btn("Clear",clear);btn("Download PNG",()=>el("a",{href:c.toDataURL(),download:"aegalaxy-sketch.png"}).click())}],
+["🧠","Memory Match","Find all the pairs.",()=>{const o=out("Moves 0"),g=el("div",{className:"keys"});let open=[],moves=0,done=0,lock=false,timer;cleanups.push(()=>clearTimeout(timer));const start=()=>{g.textContent="";open=[];moves=done=0;lock=false;clearTimeout(timer);o.textContent="Moves 0";const d=["🌟","🌙","🪐","☄️","🚀","🛸","🌍","👾"].flatMap(x=>[x,x]);for(let k=d.length-1;k>0;k--){const j=rand(k+1);[d[k],d[j]]=[d[j],d[k]]}d.forEach(face=>{const b=btn("?",()=>{if(lock||b.textContent!=="?")return;b.textContent=face;open.push(b);if(open.length<2)return;moves++;o.textContent="Moves "+moves;const[x,y]=open;open=[];if(x.textContent===y.textContent){if(++done===8)o.textContent="You won in "+moves+" moves"}else{lock=true;timer=setTimeout(()=>{x.textContent=y.textContent="?";lock=false},700)}},g)})};btn("New game",start);start()}],
+["⚡","Reaction Test","How fast are your reflexes?",()=>{const o=out("Press Start, then tap the big button when it turns green.");let t=0,timer,state=0;cleanups.push(()=>clearTimeout(timer));const pad=btn("Start",()=>{if(state===0){state=1;pad.textContent="Wait…";pad.style.background="#ff3b30";timer=setTimeout(()=>{state=2;t=performance.now();pad.textContent="TAP!";pad.style.background="#30d158"},1500+rand(3000))}else{clearTimeout(timer);o.textContent=state===1?"Too early. Try again.":Math.round(performance.now()-t)+" ms";state=0;pad.textContent="Start";pad.style.background=""}});pad.style.height="140px"}],
+["⌨️","Typing Speed","Measure words per minute.",()=>{const text="The stars do not compete with one another. Each one shines in its own place, and together they make the whole galaxy bright.";out(text);const i=field("Type the sentence above","area"),o=out("Timer starts with your first key");let t=0,done=false;i.onpaste=e=>e.preventDefault();i.oninput=()=>{if(done)return;t=t||performance.now();const v=i.value,right=[...v].filter((c,k)=>c===text[k]).length,min=(performance.now()-t)/6e4;const acc=v.length?Math.round(right/v.length*100):100;if(v===text){done=true;o.textContent="Done: "+Math.round(text.length/5/min)+" WPM"}else o.textContent="Accuracy "+acc+"%"};btn("Restart",()=>{i.value="";t=0;done=false;o.textContent="Timer starts with your first key"})}],
+["✅","Quick Checklist","Tick off tasks for this session.",()=>{const i=field("New task","text"),list=el("div"),o=el("div",{className:"out",textContent:"Nothing is saved after you close this"});const count=()=>{const a=list.querySelectorAll("input");o.textContent=[...a].filter(x=>x.checked).length+" of "+a.length+" done"};const add=()=>{const v=i.value.trim();if(!v)return;const row=el("label",{className:"task"},list),c=el("input",{type:"checkbox",onchange:count},row);el("span",{textContent:v},row);i.value="";count()};i.onkeydown=e=>{if(e.key==="Enter")add()};btn("Add task",add);body.append(list,o)}],
+["🖥️","Device Info","Screen, language and browser.",()=>{out(["Screen: "+screen.width+" × "+screen.height,"Window: "+innerWidth+" × "+innerHeight,"Pixel ratio: "+devicePixelRatio,"Language: "+navigator.language,"Time zone: "+Intl.DateTimeFormat().resolvedOptions().timeZone,"CPU threads: "+(navigator.hardwareConcurrency||"unknown"),"Online: "+(navigator.onLine?"yes":"no"),"Browser: "+navigator.userAgent].join("\n"))}]
+];
+tools.push(...more);
+
+function open(t){$("#title").textContent=t[0]+" "+t[1];$("#desc").textContent=t[2];body.textContent="";t[3]();dlg.showModal()}
+const groups={
+Money:["Fair Split","Better Deal","Work-Hour Price","Percentage Lab","Discount Finder","EMI Planner","Compound Growth","Savings Goal","GST Calculator"],
+Convert:["Length Converter","Weight Converter","Temperature","Area Converter","Volume Converter","Speed Converter","Data Size","Time Units","Number Bases","Roman Numerals","Color Converter"],
+Study:["Pass Mark Finder","Scientific Calculator","CGPA Calculator","Attendance Planner","Statistics","Prime & Factors","GCD and LCM","Quadratic Solver","Typing Speed"],
+Text:["Word Lens","Read Aloud","Morse Signal","Case Changer","Line Organizer","Text Reverser","Find and Replace","Base64","URL Encoder","JSON Formatter"],
+Time:["Life in Weeks","Meeting Finder","Day Countdown","Speech Timer","Age Calculator","Date Difference","Date Adder","Stopwatch","Countdown Timer","Pomodoro"],
+Security:["Passphrase Forge","SHA Fingerprint","Password Maker","UUID Generator","Device Info"],
+Create:["Contrast Check","Name Palette","Photo Shrinker","Tap Tempo","Metronome","Mini Piano","Gradient Maker","Sketch Pad"],
+Fun:["Decision Wheel","Dice Roller","Coin Flip","Random Number","Team Maker","Memory Match","Reaction Test"],
+Calm:["Breath Pacer","Focus Noise","Worry Shredder","Soft Lamp","Quick Checklist"]};
+let group="All",query="";
+function render(){const g=$("#grid");g.textContent="";tools.filter(t=>(group==="All"||groups[group].includes(t[1]))&&(t[1]+" "+t[2]).toLowerCase().includes(query)).forEach(t=>{const c=el("button",{className:"card",type:"button",onclick:()=>open(t)},g);el("span",{textContent:t[0]},c);el("b",{textContent:t[1]},c);el("small",{textContent:t[2]},c)});if(!g.children.length)el("p",{textContent:"No tools found"},g)}
+["All",...Object.keys(groups)].forEach(n=>{const b=el("button",{type:"button",textContent:n,onclick:()=>{group=n;for(const x of $("#chips").children)x.setAttribute("aria-pressed",x===b);render()}},$("#chips"));b.setAttribute("aria-pressed",n==="All")});
+function route(){const page=["about","terms"].includes(location.hash.slice(1))?location.hash.slice(1):"home";["home","about","terms"].forEach(p=>$("#"+p).hidden=p!==page);document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+page?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));scrollTo(0,0)}
+addEventListener("hashchange",route);
+dlg.addEventListener("close",()=>{cleanups.forEach(f=>f());cleanups=[];body.textContent=""});
+$("#close").onclick=()=>dlg.close();
+$("#search").oninput=e=>{query=e.target.value.trim().toLowerCase();render()};
+$("#count").textContent=tools.length;
+render();route();
+</script>
+</body>
+</html>

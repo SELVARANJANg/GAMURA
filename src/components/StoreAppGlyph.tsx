@@ -560,6 +560,14 @@ export default function StoreAppGlyph({
             <circle cx="32" cy="44" r="3" fill="#FFFFFF" />
           </svg>
         );
+      case "aegalaxy":
+        return (
+          <svg width={iconPx} height={iconPx} viewBox="0 0 64 64" fill="none">
+            <ellipse cx="32" cy="30" rx="22" ry="7.5" transform="rotate(-18 32 30)" stroke="#FFFFFF" strokeOpacity="0.7" strokeWidth="2.4" />
+            <path d="M21 44L32 16L43 44M25.5 34.5H38.5" stroke="#FFFFFF" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="50" cy="19" r="2.6" fill="#FFFFFF" />
+          </svg>
+        );
       default:
         return (
           <span className="font-bold text-white leading-none">

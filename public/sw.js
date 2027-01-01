@@ -1,4 +1,4 @@
-const CACHE = "gamura-v6";
+const CACHE = "gamura-v7";
 const SHELL_KEY = "/";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE_ASSETS = [
@@ -11,6 +11,8 @@ const PRECACHE_ASSETS = [
   "/assets/aistudio/axiom-pro-gamura-final_242bbd04.html",
   "/aegamura-logo.svg",
   "/assets/aistudio/aegamura-by-gamura-v2_c076852b.html",
+  "/aegalaxy-logo.svg",
+  "/assets/aistudio/index__6__1db85883.html",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/apple-touch-icon.png",
