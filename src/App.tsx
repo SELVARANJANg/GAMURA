@@ -239,6 +239,7 @@ import GamuraBottleShooterPage from "./components/GamuraBottleShooterPage";
 import AxiomProPage from "./components/AxiomProPage";
 import AegamuraPage from "./components/AegamuraPage";
 import AegalaxyPage from "./components/AegalaxyPage";
+import GamuraCalendarPage from "./components/GamuraCalendarPage";
 import {
   UNIVERSE_APPS_EVENT,
   UNIVERSE_APPS_KEY,
@@ -9109,6 +9110,7 @@ export default function App() {
   | "axiom-pro"
   | "aegamura"
   | "aegalaxy"
+  | "gamura-calendar"
   | "feedback"
   | "privacy"
   | "terms"
@@ -9221,6 +9223,9 @@ export default function App() {
     "aegalaxy",
     "galaxy",
     "aegalaxy-by-gamura",
+    "calendar",
+    "gcalendar",
+    "gamura-calendar",
     "cgpic",
     "cg-pic",
     "claim",
@@ -9489,6 +9494,13 @@ export default function App() {
       normalizedLower === "aegalaxy-by-gamura"
     ) {
       return { page: "aegalaxy", claimed: null, shortSlug: null, prefillHandle: "" };
+    }
+    if (
+      normalizedLower === "calendar" ||
+      normalizedLower === "gcalendar" ||
+      normalizedLower === "gamura-calendar"
+    ) {
+      return { page: "gamura-calendar", claimed: null, shortSlug: null, prefillHandle: "" };
     }
     if (lower === "claim") return { page: "claim", claimed: null, shortSlug: null, prefillHandle: handleParam };
     if (lower === "privacy") return { page: "privacy", claimed: null, shortSlug: null, prefillHandle: "" };
@@ -14347,6 +14359,21 @@ ${targetContext}`;
   if (currentPage === "aegalaxy") {
     return (
       <AegalaxyPage
+        onBackHome={() => {
+          window.history.pushState({}, "", "/");
+          setCurrentPage("home");
+        }}
+        onBackStore={() => {
+          window.history.pushState({}, "", "/launch");
+          setCurrentPage("launch");
+        }}
+      />
+    );
+  }
+
+  if (currentPage === "gamura-calendar") {
+    return (
+      <GamuraCalendarPage
         onBackHome={() => {
           window.history.pushState({}, "", "/");
           setCurrentPage("home");

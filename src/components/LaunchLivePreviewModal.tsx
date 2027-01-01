@@ -27,6 +27,7 @@ interface LaunchLivePreviewModalProps {
 }
 
 const FEATURED_PREVIEW_IDS = [
+  "gamura-calendar",
   "aegalaxy",
   "aegamura",
   "axiom-pro",
@@ -67,6 +68,7 @@ export default function LaunchLivePreviewModal({
 }: LaunchLivePreviewModalProps) {
   const [deviceMode, setDeviceMode] = useState<"mobile" | "desktop">(() =>
     [
+      "gamura-calendar",
       "aegalaxy",
       "aegamura",
       "axiom-pro",
@@ -119,6 +121,7 @@ export default function LaunchLivePreviewModal({
     setPreviewSurface(next.url.startsWith("/") ? "live" : "showcase");
     if (
       [
+        "gamura-calendar",
         "aegalaxy",
         "aegamura",
         "axiom-pro",

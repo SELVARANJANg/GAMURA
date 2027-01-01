@@ -45,6 +45,7 @@ export type StoreIconKind =
   | "axiom"
   | "aegamura"
   | "aegalaxy"
+  | "calendar"
   | "letter";
 
 export interface StoreAppItem {
@@ -146,6 +147,7 @@ export const GAMURA_BOTTLE_SHOOTER_LOGO_URL =
 export const AXIOM_PRO_LOGO_URL = "/axiom-pro-logo.svg";
 export const AEGAMURA_LOGO_URL = "/aegamura-logo.svg";
 export const AEGALAXY_LOGO_URL = "/aegalaxy-logo.svg";
+export const GAMURA_CALENDAR_LOGO_URL = "/gamura-calendar-logo.svg";
 
 const driveLogo = (id: string) => ({
   logoUrl: `https://lh3.googleusercontent.com/d/${id}=w512`,
@@ -1063,6 +1065,26 @@ export const BUILTIN_STORE_APPS: StoreAppItem[] = [
     logoFit: "cover",
     rating: 0,
     version: "1.0",
+    age: "3+",
+    dl: "0",
+    size: "Web · 0.05 MB",
+    isBuiltin: true,
+  },
+  {
+    id: "gamura-calendar",
+    name: "GAMURA Calendar",
+    cat: "Productivity",
+    tag: "Month, week, day, year & festival calendar with 24h ring, quick add, world clock & .ics sync",
+    desc: "Apple-style calendar designed for speed and offline reliability. Switch between Month, Week, Day, Year, Agenda, and Tamil/India/World Festival views, add events with natural quick-add phrases, drag to reschedule, track your day on the 24-hour ring, check world clocks, use built-in date tools and focus timer, and export or import .ics and JSON backups.",
+    url: "/calendar",
+    c1: "#FF5A4E",
+    c2: "#FF3B30",
+    iconKind: "calendar",
+    logoUrl: GAMURA_CALENDAR_LOGO_URL,
+    logoBg: "#FFFFFF",
+    logoFit: "cover",
+    rating: 0,
+    version: "3.0",
     age: "3+",
     dl: "0",
     size: "Web · 0.05 MB",

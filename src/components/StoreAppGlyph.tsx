@@ -568,6 +568,21 @@ export default function StoreAppGlyph({
             <circle cx="50" cy="19" r="2.6" fill="#FFFFFF" />
           </svg>
         );
+      case "calendar":
+        return (
+          <svg width={iconPx} height={iconPx} viewBox="0 0 64 64" fill="none">
+            <rect x="10" y="13" width="44" height="41" rx="9" fill="#FFFFFF" />
+            <path d="M10 22C10 17.0294 14.0294 13 19 13H45C49.9706 13 54 17.0294 54 22V25H10V22Z" fill="#FF3B30" />
+            <rect x="20" y="9" width="5" height="9" rx="2.5" fill="#1D1D1F" fillOpacity="0.22" />
+            <rect x="39" y="9" width="5" height="9" rx="2.5" fill="#1D1D1F" fillOpacity="0.22" />
+            <circle cx="23" cy="36" r="3" fill="#007AFF" />
+            <circle cx="32" cy="36" r="3" fill="#FF9500" />
+            <circle cx="41" cy="36" r="3" fill="#34C759" />
+            <circle cx="23" cy="45" r="3" fill="#1D1D1F" fillOpacity="0.18" />
+            <circle cx="32" cy="45" r="3" fill="#1D1D1F" fillOpacity="0.18" />
+            <circle cx="41" cy="45" r="3" fill="#1D1D1F" fillOpacity="0.18" />
+          </svg>
+        );
       default:
         return (
           <span className="font-bold text-white leading-none">
