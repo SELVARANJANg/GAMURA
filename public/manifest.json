@@ -1,15 +1,22 @@
 {
   "id": "/",
-  "name": "Gamura",
-  "short_name": "Gamura",
-  "description": "Gamura - games, tools and your digital identity in one place.",
-  "start_url": "/?source=pwa",
+  "name": "GAMURA",
+  "short_name": "GAMURA",
+  "description": "GAMURA — Games, productivity tools, AI studio, and your digital identity in one fast app.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
   "background_color": "#F5F5F7",
   "theme_color": "#FFFFFF",
-  "categories": ["games", "entertainment", "productivity"],
+  "prefer_related_applications": false,
+  "categories": ["games", "productivity", "utilities"],
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  },
   "icons": [
     {
       "src": "/icons/icon-192.png",
@@ -28,18 +35,60 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Launch Store",
+      "short_name": "Store",
+      "description": "Browse and open GAMURA apps and games",
+      "url": "/launch",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     },
     {
-      "src": "/favicon-192x192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
+      "name": "GAMURA Calendar",
+      "short_name": "Calendar",
+      "description": "Open GAMURA Calendar and festival schedule",
+      "url": "/calendar",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     },
     {
-      "src": "/favicon-512x512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
+      "name": "Aegamura Tools",
+      "short_name": "Aegamura",
+      "description": "Open the 21-tool privacy and design suite",
+      "url": "/aegamura",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Aegalaxy Toolbox",
+      "short_name": "Aegalaxy",
+      "description": "Open 74 everyday browser tools",
+      "url": "/aegalaxy",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

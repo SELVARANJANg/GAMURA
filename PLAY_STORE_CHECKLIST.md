@@ -1,48 +1,46 @@
 # GAMURA — Google Play Store Launch Checklist
 
-Use this checklist to track your app submission through Google Play Console and PWABuilder.
+Updated to match the **Google Play Store Launch & Monetization Playbook** (2027 · Android 16 / API Level 36+).
+Open the live interactive Launch Hub inside the app at **`/playstore`** (or **`/gps`**) for real-time checks, the `assetlinks.json` generator, closed tester tracker, and package naming planner.
 
-## 1. Technical PWA Readiness
-- [x] `public/manifest.json` configured (standalone, theme `#10b981`, background `#0f172a`, icons 192/512/maskable).
-- [x] `public/sw.js` service worker with cache versioning and offline fallback.
-- [x] `public/offline.html` branded offline fallback page created.
-- [x] Service worker registration in client layout.
-- [x] `public/.well-known/assetlinks.json` configured for Android TWA verification.
-- [x] `vercel.json` headers configured for `.well-known/assetlinks.json`.
-- [x] In-app `/privacy`, `/terms`, and `/delete-account` pages implemented.
-- [x] Meta tags updated for mobile viewport, theme color, icons, and Play Store discoverability.
+## 1. Technical PWA & TWA Readiness
+- [x] `public/manifest.json` configured (`id`, `start_url: "/"`, `scope: "/"`, `display: "standalone"`, `theme_color: "#FFFFFF"`, `background_color: "#F5F5F7"`, separate `any` / `maskable` 192 & 512 PNG icons, and app shortcuts).
+- [x] `public/site.webmanifest` synced with `manifest.json`.
+- [x] `public/sw.js` service worker (`gamura-v9`) with offline caching, shell warmup, and `/.well-known/` verification bypass.
+- [x] `public/offline.html` Apple-style offline fallback screen with one-tap Retry & Enter in Offline Mode.
+- [x] In-app PWA install prompt (`src/hooks/usePWAInstall.ts` + `src/components/PWAInstallButton.tsx`) mounted in Launch Store and `/playstore`.
+- [x] `public/.well-known/assetlinks.json` ready (replace `"PASTE:SHA256:FINGERPRINT:HERE"` after generating your Play Console app signing key).
+- [x] `vercel.json` headers & SPA rewrite exclusions configured so `sw.js`, `offline.html`, `icons/`, manifests, embedded apps, and `/.well-known/assetlinks.json` serve cleanly.
+- [x] Required policy pages live at `/privacy`, `/terms`, and `/delete-account`.
+- [x] `<meta name="mobile-web-app-capable" content="yes" />` and iOS `apple-touch-icon` PNG configured in `index.html`.
 
-## 2. Android Package (.AAB) Generation via PWABuilder
-1. Open [PWABuilder.com](https://www.pwabuilder.com/).
-2. Enter your live URL: `https://gamura.vercel.app/`.
-3. Select **Android > Google Play**.
-4. Set Package ID: `com.gamura.app`.
-5. Version Code: `1`, Version Name: `1.0.0`.
-6. Generate a signing key and download the `.aab` package and key password.
-7. **Important**: Store the `.keystore` / signing key file in a secure backup location. Never lose it.
+## 2. Android Package (`.aab`) Generation
+- **Route A — PWABuilder / Bubblewrap (Fastest, Free)**:
+  1. Open [PWABuilder.com](https://www.pwabuilder.com/) and enter `https://gamura.vercel.app/`.
+  2. Choose **Android > Google Play** and confirm target **Android 16 / API Level 36+**.
+  3. Set Package ID: `com.gamura.app` (Version Code `1`, Version Name `1.0.0`).
+  4. Download the `.aab` bundle, signing keystore (`.keystore` / `.jks`), and `assetlinks.json`.
+  5. Store the signing keystore securely offline — never commit it to a public GitHub repo.
+- **Route B — Capacitor (Best for AdMob / Play Billing / FCM)**:
+  Wrap the web build inside Android Studio to add Google AdMob ads, In-App Purchases, or Subscriptions.
 
-## 3. Play Console Setup & Verification
-1. Log in to [Google Play Console](https://play.google.com/console).
-2. Pay the one-time $25 registration fee and complete ID verification.
-3. Create App:
-   - App Name: `Gamura`
-   - Default language: `English (United States)`
-   - App or Game: `App`
-   - Free or Paid: `Free`
-4. App Signing:
-   - Go to **Setup > App signing** in Play Console.
-   - Copy the **SHA-256 certificate fingerprint**.
-   - Paste the SHA-256 fingerprint into `public/.well-known/assetlinks.json`.
-   - Deploy to Vercel/production so Google Play can verify digital asset links.
+## 3. Google Play Console Setup
+1. Register at [play.google.com/console](https://play.google.com/console) ($25 one-time fee; Personal account is recommended to start and can upgrade to Organization for free later with a D-U-N-S number).
+2. Verify identity (Aadhaar / Passport / Driving License) + Android phone via the Play Console app.
+3. Create app: **GAMURA** | Language: English | Free | App.
+4. Copy the **SHA-256 certificate fingerprint** from **Test and release → Setup → App integrity → App signing**.
+5. Generate your finalized file on `/playstore`, save it to `public/.well-known/assetlinks.json`, push to GitHub, and deploy to Vercel so `https://gamura.vercel.app/.well-known/assetlinks.json` serves it with no Chrome URL bar.
 
-## 4. Required Policy & Listing URLs
+## 4. Required Listing Assets & Policy URLs
+- **Icon**: `512×512` PNG (`/icons/icon-512.png`)
+- **Feature Graphic**: `1024×500` PNG
+- **Mobile Screenshots**: Phone & tablet screenshots
 - **Privacy Policy URL**: `https://gamura.vercel.app/privacy`
 - **Account Deletion URL**: `https://gamura.vercel.app/delete-account`
 - **Short Description (max 80 chars)**: `Gamura - games, tools and your digital identity in one app.`
-- **Target Audience**: 13+ (or 18+).
 
-## 5. Closed Testing (12 Testers for 14 Days)
-- Upload the generated `.aab` file to **Closed Testing**.
-- Add at least 12 testers via email list / Google Group.
-- Testers must install and stay opted-in for 14 consecutive days.
-- Once 14 days elapse, apply for **Production Access** in Play Console.
+## 5. Closed Testing (12+ Testers for 14 Continuous Days)
+- Aim for **15–16 testers** as a safety buffer (keep your 6 real friends/family + 8–10 from test-for-test developer communities like `r/AndroidClosedTesting`, `r/AndroidAppTesters`, `r/TestersCommunity`, or Testers Community / App Hive).
+- Use a Google Group so testers can opt in without manual email entry.
+- Keep real Android devices across different networks opening the app for 30 seconds every few days.
+- On Day 15, click **Apply for production**.

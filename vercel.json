@@ -5,7 +5,58 @@
       "headers": [
         {
           "key": "Content-Type",
-          "value": "application/json"
+          "value": "application/json; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
+    },
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/javascript; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        },
+        {
+          "key": "Service-Worker-Allowed",
+          "value": "/"
+        }
+      ]
+    },
+    {
+      "source": "/manifest.json",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/manifest+json; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/site.webmanifest",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/manifest+json; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
         }
       ]
     }
@@ -16,7 +67,7 @@
       "destination": "/api/$1"
     },
     {
-      "source": "/((?!api/|assets/|\\.well-known/|favicon|manifest|selvaranjan_gamura\\.html|robots\\.txt|sitemap\\.xml).*)",
+      "source": "/((?!api/|assets/|\\.well-known/|icons/|sw\\.js|offline\\.html|site\\.webmanifest|manifest\\.json|favicon|apple-touch-icon|gamura-|axiom-pro-logo|aegamura-logo|aegalaxy-logo|gbs-game\\.html|logo\\.png|google5f94ed3a9240a1d6\\.html|selvaranjan_gamura\\.html|robots\\.txt|sitemap\\.xml).*)",
       "destination": "/index.html"
     }
   ]

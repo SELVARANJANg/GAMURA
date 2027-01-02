@@ -240,6 +240,7 @@ import AxiomProPage from "./components/AxiomProPage";
 import AegamuraPage from "./components/AegamuraPage";
 import AegalaxyPage from "./components/AegalaxyPage";
 import GamuraCalendarPage from "./components/GamuraCalendarPage";
+import PlayStoreHubPage from "./components/PlayStoreHubPage";
 import {
   UNIVERSE_APPS_EVENT,
   UNIVERSE_APPS_KEY,
@@ -9111,6 +9112,7 @@ export default function App() {
   | "aegamura"
   | "aegalaxy"
   | "gamura-calendar"
+  | "playstore"
   | "feedback"
   | "privacy"
   | "terms"
@@ -9226,6 +9228,9 @@ export default function App() {
     "calendar",
     "gcalendar",
     "gamura-calendar",
+    "playstore",
+    "play-store",
+    "gps",
     "cgpic",
     "cg-pic",
     "claim",
@@ -9501,6 +9506,13 @@ export default function App() {
       normalizedLower === "gamura-calendar"
     ) {
       return { page: "gamura-calendar", claimed: null, shortSlug: null, prefillHandle: "" };
+    }
+    if (
+      normalizedLower === "playstore" ||
+      normalizedLower === "play-store" ||
+      normalizedLower === "gps"
+    ) {
+      return { page: "playstore", claimed: null, shortSlug: null, prefillHandle: "" };
     }
     if (lower === "claim") return { page: "claim", claimed: null, shortSlug: null, prefillHandle: handleParam };
     if (lower === "privacy") return { page: "privacy", claimed: null, shortSlug: null, prefillHandle: "" };
@@ -14381,6 +14393,26 @@ ${targetContext}`;
         onBackStore={() => {
           window.history.pushState({}, "", "/launch");
           setCurrentPage("launch");
+        }}
+      />
+    );
+  }
+
+  if (currentPage === "playstore") {
+    return (
+      <PlayStoreHubPage
+        onBackHome={() => {
+          window.history.pushState({}, "", "/");
+          setCurrentPage("home");
+        }}
+        onBackStore={() => {
+          window.history.pushState({}, "", "/launch");
+          setCurrentPage("launch");
+        }}
+        onNavigate={(path) => {
+          window.history.pushState({}, "", path);
+          const resolved = resolveRouteFromLocation();
+          setCurrentPage(resolved.page);
         }}
       />
     );

@@ -1,9 +1,10 @@
-const CACHE = "gamura-v8";
+const CACHE = "gamura-v9";
 const SHELL_KEY = "/";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE_ASSETS = [
   OFFLINE_URL,
   "/manifest.json",
+  "/site.webmanifest",
   "/gamura-g-mark.png",
   "/gamura-bottle-shooter-logo.png",
   "/gbs-game.html",
@@ -29,8 +30,8 @@ function shouldBypass(url, req) {
   if (url.searchParams.has("_probe") || req.headers.get("x-gamura-probe") === "1") {
     return true;
   }
-  // Never cache API routes, auth, or live cloud database streams
-  if (url.pathname.startsWith("/api/")) return true;
+  // Never cache API routes, Digital Asset Links verification, auth, or live cloud database streams
+  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/.well-known/")) return true;
   const host = url.hostname;
   if (
     host.includes("firestore.googleapis.com") ||

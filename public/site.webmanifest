@@ -1,20 +1,23 @@
 {
+  "id": "/",
   "name": "GAMURA",
   "short_name": "GAMURA",
-  "description": "GAMURA — The Ultimate Gaming & AI Universe. Intelligence Redefined.",
+  "description": "GAMURA — Games, productivity tools, AI studio, and your digital identity in one fast app.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#FFFFFF",
+  "background_color": "#F5F5F7",
   "theme_color": "#FFFFFF",
+  "prefer_related_applications": false,
   "icons": [
     {
-      "src": "/favicon-192x192.png",
+      "src": "/icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/favicon-512x512.png",
+      "src": "/icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
@@ -24,11 +27,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    },
-    {
-      "src": "/apple-touch-icon.png",
-      "sizes": "180x180",
-      "type": "image/png"
     }
   ]
 }

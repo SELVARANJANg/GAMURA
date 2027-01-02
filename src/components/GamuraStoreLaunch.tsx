@@ -28,7 +28,9 @@ import {
   Eye,
   MessageSquarePlus,
   SlidersHorizontal,
+  Play,
 } from "lucide-react";
+import { PWAInstallButton } from "./PWAInstallButton";
 import { QRCodeSVG, QRCodeCanvas } from "qrcode.react";
 import {
   GoogleAuthProvider,
@@ -1290,6 +1292,17 @@ export default function GamuraStoreLaunch({
             <QrCode size={14} className="text-[#059669]" />
             <span className="hidden sm:inline">QR Share</span>
           </button>
+
+          <PWAInstallButton compact />
+
+          <a
+            href="/playstore"
+            title="Open Google Play Store Launch Hub"
+            className="hidden sm:inline-flex min-h-[38px] items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F5F5F7] hover:bg-zinc-200/80 border border-zinc-200/80 text-[#1D1D1F] text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+          >
+            <Play size={12} className="text-[#059669] fill-[#059669]" />
+            <span>Play Store</span>
+          </a>
 
           <a
             href="/gpdf"
